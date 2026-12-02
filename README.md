@@ -1,6 +1,8 @@
 # 安東道場｜3D 互動立體繪本
 
-此資料夾是將 ChatGPT Sites 上的公開版本整理成 GitHub Pages 可部署格式的草稿。
+此 repository 保存 ChatGPT Sites 公開版的靜態網站檔案，並透過 GitHub Pages 發布。
+
+**網站網址：** https://v501043-ui.github.io/andong-3d-storybook/
 
 ## 內容
 
@@ -11,14 +13,12 @@
 
 ## 外部程式庫
 
-頁面目前會從 jsDelivr 載入 GSAP 3.13.0 與 Three.js 0.186.0。訪客瀏覽器需要能連上該 CDN，3D 場景才能載入。若未來希望完全不依賴 CDN，需要把這兩個程式庫一併放進 repository，再調整 HTML 的載入路徑。
+頁面從 jsDelivr 載入 GSAP 3.13.0 與 Three.js 0.186.0。訪客的瀏覽器需要能連上該 CDN，3D 場景才能載入。
 
-## 發布到 GitHub Pages
+## 更新與發布
 
-1. 在 GitHub 建立名為 `andong-3d-storybook` 的 repository。
-2. 將本資料夾內的 `index.html`、`.nojekyll`、`README.md` 放在 repository 根目錄。
-3. 到 **Settings → Pages**，選擇 **Deploy from a branch**，分支選 `main`，資料夾選 `/ (root)`，再儲存。
-4. 等待 GitHub Pages 發布，網址會是 `https://<GitHub帳號>.github.io/andong-3d-storybook/`。
-5. 用電腦與手機各開一次，確認三本書、翻頁互動、音樂開關及 3D 場景都能正常載入。確認完成前，先保留原本的 ChatGPT Sites 網址。
+將新的網站檔案更新至 `main` 分支根目錄後，GitHub Pages 會自動重新發布。設定位置：**Settings → Pages**，來源為 **Deploy from a branch**、分支 `main`、資料夾 `/ (root)`。
 
-GitHub Pages Free 需要從公開 repository 發布；repository 內容與網站檔案都會公開。
+發布後請用電腦和手機確認三本書、翻頁互動、音樂開關及 3D 場景。原 ChatGPT Sites 網址先保留，待新版確認正常後再決定是否停用。
+
+GitHub Free 的 Pages 需從公開 repository 發布，因此 repository 內的網站檔案也會公開。
