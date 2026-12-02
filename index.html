@@ -1,0 +1,4076 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2b1714">
+  <meta name="description" content="安東道場 3D 互動立體繪本：初聞大道、五一出海、道傳台灣。">
+  <title>安東道場｜3D 互動立體繪本</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236a3034'/%3E%3Cpath d='M9 18c10-4 18-2 23 4 5-6 13-8 23-4v31c-10-4-18-2-23 4-5-6-13-8-23-4z' fill='%23fff3d8'/%3E%3Cpath d='M32 22v31' stroke='%23d9ad62' stroke-width='3'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #2b1b19;
+      --paper: #fff8e8;
+      --paper-2: #f5e7c8;
+      --gold: #e9c57a;
+      --wine: #743a42;
+      --wine-2: #a95a67;
+      --jade: #417467;
+      --night: #171313;
+      --glass: rgba(31, 19, 18, .76);
+      --glass-soft: rgba(255, 248, 232, .91);
+      --line: rgba(255, 236, 196, .27);
+      --shadow: 0 20px 60px rgba(15, 7, 5, .34);
+      --safe-top: max(16px, env(safe-area-inset-top));
+      --safe-bottom: max(16px, env(safe-area-inset-bottom));
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #241512;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+    }
+
+    body {
+      color: var(--paper);
+      -webkit-font-smoothing: antialiased;
+      touch-action: none;
+      user-select: none;
+    }
+
+    button {
+      font: inherit;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:focus-visible {
+      outline: 3px solid #ffe5a4;
+      outline-offset: 3px;
+    }
+
+    #app,
+    #webgl,
+    #trail {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    #webgl {
+      display: block;
+      z-index: 1;
+      cursor: default;
+    }
+
+    #trail {
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    #app::before,
+    #app::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    #app::before {
+      background:
+        radial-gradient(circle at 50% 42%, transparent 35%, rgba(18, 8, 8, .2) 82%, rgba(10, 5, 5, .48) 120%),
+        linear-gradient(180deg, rgba(255, 208, 139, .06), transparent 28%);
+    }
+
+    #app::after {
+      opacity: .16;
+      mix-blend-mode: soft-light;
+      background-image:
+        repeating-linear-gradient(0deg, rgba(255,255,255,.03) 0, rgba(255,255,255,.03) 1px, transparent 1px, transparent 4px);
+    }
+
+    .ui-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .topbar {
+      position: absolute;
+      top: var(--safe-top);
+      left: max(18px, env(safe-area-inset-left));
+      right: max(18px, env(safe-area-inset-right));
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: start;
+      gap: 14px;
+    }
+
+    .brand {
+      justify-self: start;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-height: 48px;
+      padding: 8px 14px 8px 9px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(35, 18, 16, .58);
+      box-shadow: 0 10px 30px rgba(0,0,0,.16);
+      backdrop-filter: blur(14px);
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #f7dfa4, #c99343);
+      color: #552c2e;
+      font: 800 18px/1 "Noto Serif TC", serif;
+      box-shadow: inset 0 0 0 2px rgba(255,255,255,.34);
+    }
+
+    .brand-copy {
+      display: grid;
+      gap: 1px;
+      line-height: 1.18;
+    }
+
+    .brand-copy strong {
+      font-size: .93rem;
+      letter-spacing: .12em;
+      font-weight: 700;
+    }
+
+    .brand-copy span {
+      font-size: .75rem;
+      color: rgba(255, 246, 224, .68);
+      letter-spacing: .08em;
+    }
+
+    .chapter-pill {
+      justify-self: center;
+      min-height: 42px;
+      padding: 10px 18px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(34, 20, 18, .58);
+      box-shadow: 0 10px 28px rgba(0,0,0,.14);
+      backdrop-filter: blur(14px);
+      color: rgba(255,248,232,.92);
+      font-size: .88rem;
+      letter-spacing: .12em;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(-8px);
+      transition: opacity .35s ease, transform .35s ease;
+    }
+
+    .chapter-pill.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .top-actions {
+      justify-self: end;
+      display: flex;
+      gap: 9px;
+      pointer-events: auto;
+    }
+
+    .round-button {
+      min-width: 48px;
+      height: 48px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: #fff5dd;
+      background: rgba(35, 18, 16, .68);
+      box-shadow: 0 10px 30px rgba(0,0,0,.18);
+      backdrop-filter: blur(14px);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform .2s ease, background .2s ease, opacity .2s ease;
+    }
+
+    .round-button:hover { transform: translateY(-2px); background: rgba(84, 42, 39, .82); }
+    .round-button:active { transform: translateY(0) scale(.96); }
+    .round-button[disabled] { opacity: .42; cursor: wait; transform: none; }
+
+    #audioToggle {
+      padding: 0 15px;
+      min-width: 48px;
+    }
+
+    #audioToggle .button-label {
+      font-size: .82rem;
+      white-space: nowrap;
+    }
+
+    .audio-icon {
+      width: 22px;
+      height: 22px;
+      display: grid;
+      place-items: center;
+      font-size: 1.08rem;
+    }
+
+    #backButton {
+      display: none;
+      padding: 0 15px;
+      font-size: .84rem;
+    }
+
+    #backButton.visible { display: inline-flex; }
+
+    .book-selector {
+      position: absolute;
+      top: calc(var(--safe-top) + 62px);
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(32, 18, 16, .54);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 12px 32px rgba(0,0,0,.16);
+      pointer-events: auto;
+      opacity: 0;
+      visibility: hidden;
+      transform-origin: center;
+      transition: opacity .3s ease, visibility .3s ease, transform .3s ease;
+    }
+
+    .book-selector.visible {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .mini-book {
+      position: relative;
+      width: 44px;
+      height: 34px;
+      border: 0;
+      border-radius: 8px 4px 4px 8px;
+      color: #fff;
+      cursor: pointer;
+      box-shadow: inset 5px 0 0 rgba(0,0,0,.18), 0 5px 12px rgba(0,0,0,.16);
+      transition: width .25s ease, transform .2s ease, filter .2s ease;
+    }
+
+    .mini-book:nth-child(1) { background: linear-gradient(135deg, #c9677b, #407c6d); }
+    .mini-book:nth-child(2) { background: linear-gradient(135deg, #537f91, #214c47); }
+    .mini-book:nth-child(3) { background: linear-gradient(135deg, #68717c, #6aa0a4); }
+    .mini-book:hover { transform: translateY(-2px); filter: brightness(1.1); }
+    .mini-book.active { width: 72px; box-shadow: inset 5px 0 0 rgba(0,0,0,.18), 0 0 0 2px #f8dfa2, 0 8px 18px rgba(0,0,0,.25); }
+    .mini-book[disabled] { opacity: .45; cursor: wait; }
+    .mini-book span { position: absolute; inset: 0; display: grid; place-items: center; font-size: .74rem; font-weight: 700; }
+
+    .shelf-ui {
+      position: absolute;
+      left: max(18px, env(safe-area-inset-left));
+      right: max(18px, env(safe-area-inset-right));
+      bottom: var(--safe-bottom);
+      display: grid;
+      gap: 14px;
+      justify-items: center;
+      pointer-events: none;
+      transition: opacity .3s ease, transform .3s ease;
+    }
+
+    .shelf-ui.hidden {
+      opacity: 0;
+      transform: translateY(18px);
+      visibility: hidden;
+    }
+
+    .shelf-heading {
+      margin: 0;
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(39, 20, 18, .6);
+      backdrop-filter: blur(13px);
+      color: rgba(255, 245, 221, .92);
+      font-size: .98rem;
+      line-height: 1.5;
+      letter-spacing: .08em;
+      box-shadow: 0 10px 30px rgba(0,0,0,.17);
+    }
+
+    .book-choices {
+      width: min(920px, 100%);
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      pointer-events: auto;
+    }
+
+    .book-choice {
+      --accent: #c9677b;
+      position: relative;
+      min-height: 104px;
+      padding: 17px 18px 15px 72px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 239, 205, .22);
+      border-radius: 18px;
+      color: #fff9e9;
+      background: linear-gradient(135deg, rgba(54, 27, 24, .84), rgba(31, 18, 17, .73));
+      box-shadow: 0 16px 44px rgba(10,5,4,.25);
+      backdrop-filter: blur(13px);
+      text-align: left;
+      cursor: pointer;
+      transition: transform .25s ease, border-color .25s ease, background .25s ease;
+    }
+
+    .book-choice:nth-child(2) { --accent: #6290a0; }
+    .book-choice:nth-child(3) { --accent: #77a9aa; }
+
+    .book-choice::before {
+      content: "";
+      position: absolute;
+      width: 42px;
+      height: 68px;
+      left: 18px;
+      top: 17px;
+      border-radius: 7px 3px 3px 7px;
+      background: var(--accent);
+      box-shadow: inset 7px 0 rgba(0,0,0,.17), 0 8px 18px rgba(0,0,0,.2);
+      transform: rotate(-4deg);
+      transition: transform .3s cubic-bezier(.2,.8,.2,1);
+    }
+
+    .book-choice::after {
+      content: attr(data-number);
+      position: absolute;
+      left: 29px;
+      top: 39px;
+      width: 21px;
+      color: rgba(255,255,255,.9);
+      font: 700 1rem/1 "Noto Serif TC", serif;
+      text-align: center;
+    }
+
+    .book-choice:hover {
+      transform: translateY(-5px);
+      border-color: rgba(255, 224, 158, .55);
+      background: linear-gradient(135deg, rgba(81, 40, 35, .9), rgba(38, 21, 19, .8));
+    }
+
+    .book-choice:hover::before { transform: rotate(0deg) translateY(-3px); }
+    .book-choice:active { transform: translateY(-1px) scale(.985); }
+    .book-choice[disabled] { cursor: wait; opacity: .5; transform: none; }
+
+    .book-choice strong {
+      display: block;
+      margin-bottom: 4px;
+      font: 700 1.08rem/1.35 "Noto Serif TC", "Noto Sans TC", serif;
+      letter-spacing: .08em;
+    }
+
+    .book-choice span {
+      display: block;
+      color: rgba(255, 245, 222, .66);
+      font-size: .82rem;
+      line-height: 1.5;
+    }
+
+    .book-choice .done-mark {
+      display: none;
+      position: absolute;
+      top: 9px;
+      right: 10px;
+      width: 25px;
+      height: 25px;
+      border-radius: 50%;
+      background: #f1d084;
+      color: #4a2926;
+      place-items: center;
+      font-size: .78rem;
+      font-weight: 900;
+      box-shadow: 0 5px 14px rgba(0,0,0,.22);
+    }
+
+    .book-choice.completed .done-mark { display: grid; }
+
+    .story-panel {
+      position: absolute;
+      left: 50%;
+      bottom: var(--safe-bottom);
+      width: min(920px, calc(100% - 36px));
+      min-height: 122px;
+      transform: translate(-50%, 24px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 18px;
+      align-items: center;
+      padding: 18px 19px 18px 22px;
+      border: 1px solid rgba(90, 50, 41, .15);
+      border-radius: 22px;
+      color: var(--ink);
+      background: linear-gradient(140deg, rgba(255, 250, 237, .95), rgba(244, 229, 195, .92));
+      box-shadow: var(--shadow), inset 0 1px rgba(255,255,255,.75);
+      backdrop-filter: blur(15px);
+      transition: opacity .35s ease, transform .35s ease, visibility .35s ease;
+    }
+
+    .story-panel.visible {
+      transform: translate(-50%, 0);
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .story-copy { min-width: 0; }
+
+    .speaker {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      color: #7b4245;
+      font-size: .79rem;
+      font-weight: 800;
+      letter-spacing: .14em;
+    }
+
+    .speaker::before {
+      content: "";
+      width: 19px;
+      height: 2px;
+      border-radius: 999px;
+      background: #c8935a;
+    }
+
+    .narration {
+      margin: 0;
+      min-height: 2.9em;
+      font-size: clamp(1rem, 1.6vw, 1.15rem);
+      line-height: 1.62;
+      letter-spacing: .025em;
+    }
+
+    .interaction-hint {
+      margin-top: 7px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: #79665b;
+      font-size: .82rem;
+      line-height: 1.45;
+    }
+
+    .interaction-hint .pulse-dot {
+      width: 8px;
+      height: 8px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      background: #bd6a65;
+      box-shadow: 0 0 0 0 rgba(189,106,101,.45);
+      animation: hintPulse 1.8s infinite;
+    }
+
+    @keyframes hintPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(189,106,101,.4); }
+      50% { box-shadow: 0 0 0 7px rgba(189,106,101,0); }
+    }
+
+    .story-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 138px;
+    }
+
+    .primary-button,
+    .secondary-button {
+      min-height: 48px;
+      padding: 0 19px;
+      border-radius: 14px;
+      border: 0;
+      cursor: pointer;
+      font-weight: 750;
+      letter-spacing: .06em;
+      transition: transform .18s ease, filter .18s ease, opacity .18s ease;
+    }
+
+    .primary-button {
+      color: #fffaf0;
+      background: linear-gradient(135deg, #8b4850, #643238);
+      box-shadow: 0 9px 22px rgba(99, 48, 53, .28);
+    }
+
+    .secondary-button {
+      color: #6c3c3e;
+      background: rgba(119, 72, 67, .1);
+      border: 1px solid rgba(113, 66, 62, .18);
+    }
+
+    .primary-button:hover,
+    .secondary-button:hover { transform: translateY(-2px); filter: brightness(1.05); }
+    .primary-button:active,
+    .secondary-button:active { transform: scale(.97); }
+    .primary-button[disabled],
+    .secondary-button[disabled] { cursor: wait; opacity: .5; transform: none; }
+    .story-actions button[hidden] { display: none; }
+
+    .modal-shell {
+      position: absolute;
+      inset: 0;
+      z-index: 25;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: rgba(18, 10, 10, .46);
+      backdrop-filter: blur(8px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity .32s ease, visibility .32s ease;
+    }
+
+    .modal-shell.visible {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    #endingModal.visible {
+      pointer-events: none;
+    }
+
+    #endingModal .modal-card {
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      width: min(560px, 100%);
+      max-height: calc(100vh - 48px);
+      overflow: auto;
+      padding: 28px;
+      border: 1px solid rgba(255, 236, 199, .55);
+      border-radius: 26px;
+      background:
+        linear-gradient(150deg, rgba(255, 250, 238, .98), rgba(242, 225, 188, .97));
+      color: var(--ink);
+      box-shadow: 0 32px 90px rgba(16, 7, 6, .42), inset 0 1px rgba(255,255,255,.85);
+      transform: translateY(20px) scale(.97);
+      transition: transform .38s cubic-bezier(.2,.9,.2,1);
+    }
+
+    .modal-shell.visible .modal-card { transform: translateY(0) scale(1); }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: #8b4a4c;
+      font-size: .78rem;
+      font-weight: 850;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    .modal-card h2 {
+      margin: 0;
+      font: 750 clamp(1.35rem, 3vw, 1.75rem)/1.45 "Noto Serif TC", "Noto Sans TC", serif;
+      letter-spacing: .04em;
+    }
+
+    .quiz-options {
+      display: grid;
+      gap: 11px;
+      margin: 24px 0 14px;
+    }
+
+    .quiz-option {
+      min-height: 58px;
+      display: grid;
+      grid-template-columns: 34px 1fr;
+      gap: 11px;
+      align-items: center;
+      padding: 9px 15px 9px 10px;
+      border: 1px solid rgba(88, 58, 49, .16);
+      border-radius: 16px;
+      background: rgba(255,255,255,.48);
+      color: #392421;
+      text-align: left;
+      cursor: pointer;
+      transition: transform .2s ease, border-color .2s ease, background .2s ease;
+    }
+
+    .quiz-option:hover {
+      transform: translateX(4px);
+      border-color: rgba(137, 71, 72, .45);
+      background: rgba(255,255,255,.78);
+    }
+
+    .quiz-option[disabled] { cursor: default; opacity: .62; transform: none; }
+    .quiz-option.correct { border-color: #568b70; background: rgba(117, 172, 133, .22); opacity: 1; }
+    .quiz-option.wrong { border-color: #bd6a65; background: rgba(189,106,101,.14); opacity: 1; }
+
+    .option-letter {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 11px;
+      background: #724047;
+      color: #fff8e9;
+      font-weight: 850;
+    }
+
+    .quiz-feedback {
+      min-height: 1.6em;
+      margin: 0;
+      color: #7d544c;
+      font-size: .92rem;
+      line-height: 1.6;
+    }
+
+    .quiz-reward {
+      display: none;
+      grid-template-columns: 72px 1fr;
+      align-items: center;
+      gap: 15px;
+      margin: 18px 0;
+      padding: 14px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(232,198,121,.26), rgba(255,255,255,.45));
+      border: 1px solid rgba(177, 126, 48, .23);
+    }
+
+    .quiz-reward.visible { display: grid; }
+
+    .badge-medal {
+      width: 68px;
+      height: 68px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      border: 3px double rgba(99,54,45,.5);
+      background: radial-gradient(circle at 35% 25%, #fff4bc, #dbad54 70%);
+      color: #61343a;
+      font: 850 1.28rem/1 "Noto Serif TC", serif;
+      box-shadow: 0 8px 22px rgba(109, 67, 35, .22), inset 0 0 0 5px rgba(255,255,255,.25);
+    }
+
+    .reward-copy strong {
+      display: block;
+      margin-bottom: 3px;
+      color: #63393b;
+      font-size: 1.04rem;
+    }
+
+    .reward-copy span {
+      color: #7d6a5b;
+      font-size: .85rem;
+      line-height: 1.5;
+    }
+
+    #quizContinue {
+      width: 100%;
+      margin-top: 6px;
+      display: none;
+    }
+
+    #quizContinue.visible { display: block; }
+
+    .ending-card {
+      text-align: center;
+      width: min(610px, 100%);
+    }
+
+    .ending-medals {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 21px 0 17px;
+    }
+
+    .ending-medal {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 13px 8px 8px;
+      border: 1px solid rgba(112, 74, 50, .18);
+      border-radius: 999px;
+      background: rgba(255,255,255,.46);
+      color: #67413e;
+      font-size: .86rem;
+      font-weight: 750;
+    }
+
+    .ending-medal .mini-medal {
+      width: 35px;
+      height: 35px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #e4bc68;
+      color: #5f343a;
+      font-family: "Noto Serif TC", serif;
+    }
+
+    .ending-message {
+      margin: 11px auto 0;
+      max-width: 470px;
+      color: #67534a;
+      font-size: 1rem;
+      line-height: 1.7;
+    }
+
+    .ending-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .toast {
+      position: absolute;
+      left: 50%;
+      top: 20%;
+      z-index: 30;
+      transform: translate(-50%, -8px);
+      padding: 10px 16px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(37, 21, 18, .8);
+      color: #fff4d8;
+      box-shadow: 0 12px 30px rgba(0,0,0,.22);
+      backdrop-filter: blur(12px);
+      font-size: .86rem;
+      letter-spacing: .06em;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .25s ease, transform .25s ease, visibility .25s ease;
+    }
+
+    .toast.visible {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, 0);
+    }
+
+    .loading {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(circle at 50% 38%, #5a342c, #281714 70%);
+      transition: opacity .55s ease, visibility .55s ease;
+    }
+
+    .loading.hidden { opacity: 0; visibility: hidden; }
+
+    .loading-inner {
+      display: grid;
+      justify-items: center;
+      gap: 15px;
+      color: #f8e7c2;
+      text-align: center;
+    }
+
+    .loading-book {
+      position: relative;
+      width: 72px;
+      height: 52px;
+      perspective: 500px;
+    }
+
+    .loading-book::before,
+    .loading-book::after {
+      content: "";
+      position: absolute;
+      top: 4px;
+      width: 35px;
+      height: 44px;
+      background: #f4dfa9;
+      border-radius: 4px 8px 8px 4px;
+      transform-origin: left center;
+      box-shadow: 0 8px 18px rgba(0,0,0,.18);
+    }
+
+    .loading-book::before { left: 36px; animation: loadPage 1.25s infinite ease-in-out; }
+    .loading-book::after { left: 1px; transform: scaleX(-1); }
+
+    @keyframes loadPage {
+      0%, 18% { transform: rotateY(0); }
+      76%, 100% { transform: rotateY(-175deg); }
+    }
+
+    .loading strong {
+      font: 700 1.08rem/1.4 "Noto Serif TC", serif;
+      letter-spacing: .12em;
+    }
+
+    .loading span {
+      color: rgba(255,240,211,.62);
+      font-size: .82rem;
+    }
+
+    .error-card {
+      display: none;
+      width: min(520px, calc(100% - 36px));
+      padding: 24px;
+      border-radius: 22px;
+      color: #3b2522;
+      background: #fff7e4;
+      box-shadow: var(--shadow);
+      text-align: left;
+    }
+
+    .error-card.visible { display: block; }
+    .error-card h2 { margin: 0 0 8px; font-size: 1.3rem; }
+    .error-card p { margin: 0; line-height: 1.7; }
+
+    .sr-only {
+      position: absolute !important;
+      width: 1px !important;
+      height: 1px !important;
+      padding: 0 !important;
+      margin: -1px !important;
+      overflow: hidden !important;
+      clip: rect(0, 0, 0, 0) !important;
+      white-space: nowrap !important;
+      border: 0 !important;
+    }
+
+    body.is-locked #webgl { cursor: wait !important; }
+
+    @media (max-width: 760px) {
+      .topbar {
+        grid-template-columns: 1fr auto;
+      }
+
+      .chapter-pill {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        margin-top: -4px;
+      }
+
+      .brand-copy span,
+      #audioToggle .button-label,
+      #backButton .back-label { display: none; }
+
+      #audioToggle,
+      #backButton { width: 48px; padding: 0; }
+
+      .book-selector { top: calc(var(--safe-top) + 58px); }
+
+      .book-choices {
+        grid-template-columns: 1fr;
+        width: min(430px, 100%);
+        gap: 8px;
+      }
+
+      .book-choice {
+        min-height: 72px;
+        padding: 12px 13px 11px 59px;
+        border-radius: 15px;
+      }
+
+      .book-choice::before {
+        width: 31px;
+        height: 49px;
+        left: 14px;
+        top: 11px;
+      }
+
+      .book-choice::after {
+        left: 19px;
+        top: 27px;
+      }
+
+      .book-choice strong { font-size: .98rem; }
+      .book-choice span { font-size: .76rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+      .shelf-heading {
+        font-size: .86rem;
+        padding: 8px 14px;
+      }
+
+      .story-panel {
+        grid-template-columns: 1fr;
+        gap: 11px;
+        padding: 15px;
+        border-radius: 19px;
+      }
+
+      .story-actions {
+        display: grid;
+        grid-template-columns: 1fr;
+        min-width: 0;
+      }
+
+      .narration { font-size: .98rem; line-height: 1.55; }
+      .interaction-hint { font-size: .76rem; }
+
+      .primary-button,
+      .secondary-button { min-height: 44px; }
+
+      .modal-shell { padding: 16px; }
+      .modal-card { padding: 22px 18px; border-radius: 22px; }
+    }
+
+    @media (max-height: 650px) and (orientation: landscape) {
+      .brand { min-height: 42px; padding-top: 5px; padding-bottom: 5px; }
+      .brand-mark { width: 30px; height: 30px; }
+      .book-selector { top: calc(var(--safe-top) + 49px); }
+      .shelf-ui { gap: 8px; }
+      .book-choice { min-height: 76px; }
+      .story-panel { min-height: 96px; padding-top: 13px; padding-bottom: 13px; }
+      .narration { min-height: auto; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <main id="app" aria-label="安東道場 3D 互動立體繪本">
+    <canvas id="webgl" aria-label="3D 立體繪本舞台"></canvas>
+    <canvas id="trail" aria-hidden="true"></canvas>
+
+    <div class="ui-layer">
+      <header class="topbar">
+        <div class="brand" aria-label="安東道場 3D 互動立體繪本">
+          <span class="brand-mark" aria-hidden="true">安</span>
+          <span class="brand-copy">
+            <strong>安東道場</strong>
+            <span>3D 互動立體繪本</span>
+          </span>
+        </div>
+
+        <div id="chapterPill" class="chapter-pill" aria-live="polite"></div>
+
+        <div class="top-actions">
+          <button id="backButton" class="round-button" type="button" aria-label="回到書架">
+            <span aria-hidden="true">↩</span>
+            <span class="back-label">回書架</span>
+          </button>
+          <button id="audioToggle" class="round-button" type="button" aria-label="開啟音樂" aria-pressed="false">
+            <span id="audioIcon" class="audio-icon" aria-hidden="true">♫</span>
+            <span id="audioLabel" class="button-label">開啟音樂</span>
+          </button>
+        </div>
+      </header>
+
+      <nav id="bookSelector" class="book-selector" aria-label="切換立體書">
+        <button class="mini-book" type="button" data-mini-book="0" aria-label="切換至初聞大道"><span>初聞</span></button>
+        <button class="mini-book" type="button" data-mini-book="1" aria-label="切換至五一出海"><span>出海</span></button>
+        <button class="mini-book" type="button" data-mini-book="2" aria-label="切換至道傳台灣"><span>台灣</span></button>
+      </nav>
+
+      <section id="shelfUI" class="shelf-ui" aria-label="選擇繪本">
+        <p class="shelf-heading">請選一本書，從故事中看見願心與同行</p>
+        <div class="book-choices">
+          <button class="book-choice" type="button" data-book="0" data-number="壹">
+            <span class="done-mark" aria-label="已完成">✓</span>
+            <strong>初聞大道</strong>
+            <span>桃園相遇・同心立願</span>
+          </button>
+          <button class="book-choice" type="button" data-book="1" data-number="貳">
+            <span class="done-mark" aria-label="已完成">✓</span>
+            <strong>五一出海</strong>
+            <span>風雨同舟・永不放棄</span>
+          </button>
+          <button class="book-choice" type="button" data-book="2" data-number="叁">
+            <span class="done-mark" aria-label="已完成">✓</span>
+            <strong>道傳台灣</strong>
+            <span>臨危沉著・願行相續</span>
+          </button>
+        </div>
+      </section>
+
+      <section id="storyPanel" class="story-panel" aria-live="polite">
+        <div class="story-copy">
+          <div id="speaker" class="speaker">故事旁白</div>
+          <p id="narration" class="narration"></p>
+          <div id="interactionHint" class="interaction-hint">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span id="hintText"></span>
+          </div>
+        </div>
+        <div class="story-actions">
+          <button id="actionButton" class="secondary-button" type="button">互動看看</button>
+          <button id="nextButton" class="primary-button" type="button" hidden>翻下一頁</button>
+        </div>
+      </section>
+
+      <section id="quizModal" class="modal-shell" role="dialog" aria-modal="true" aria-labelledby="quizTitle">
+        <div id="quizCard" class="modal-card">
+          <p class="eyebrow">故事小測驗</p>
+          <h2 id="quizTitle"></h2>
+          <div id="quizOptions" class="quiz-options"></div>
+          <p id="quizFeedback" class="quiz-feedback" aria-live="assertive"></p>
+          <div id="quizReward" class="quiz-reward">
+            <div id="rewardSymbol" class="badge-medal" aria-hidden="true"></div>
+            <div class="reward-copy">
+              <strong id="rewardTitle"></strong>
+              <span id="rewardText"></span>
+            </div>
+          </div>
+          <button id="quizContinue" class="primary-button" type="button">收下徽章</button>
+        </div>
+      </section>
+
+      <section id="endingModal" class="modal-shell" role="dialog" aria-modal="true" aria-labelledby="endingTitle">
+        <div class="modal-card ending-card">
+          <p class="eyebrow">本冊圓滿</p>
+          <h2 id="endingTitle"></h2>
+          <div id="endingMedals" class="ending-medals"></div>
+          <p id="endingMessage" class="ending-message"></p>
+          <div class="ending-actions">
+            <button id="replayButton" class="secondary-button" type="button">再讀一次</button>
+            <button id="otherBookButton" class="primary-button" type="button">選另一本</button>
+          </div>
+        </div>
+      </section>
+
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+      <div id="liveRegion" class="sr-only" aria-live="polite"></div>
+    </div>
+
+    <div id="loading" class="loading" aria-live="polite">
+      <div id="loadingNormal" class="loading-inner">
+        <div class="loading-book" aria-hidden="true"></div>
+        <strong>正在展開立體書房</strong>
+        <span>準備紙藝場景與柔和旋律</span>
+      </div>
+      <div id="loadingError" class="error-card">
+        <h2>立體書房暫時無法展開</h2>
+        <p>請確認目前有網路連線，再重新整理頁面。這個單一檔案的 3D 程式庫會由 CDN 載入，故事模型與音效則全由程式即時產生。</p>
+      </div>
+    </div>
+  </main>
+
+  <noscript>請開啟 JavaScript，才能閱讀這本 3D 互動立體繪本。</noscript>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+    const gsap = window.gsap;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const durationScale = reduceMotion ? 0.18 : 1;
+
+    const STATES = Object.freeze({
+      BOOKSHELF: "BOOKSHELF",
+      BOOK_ZOOM: "BOOK_ZOOM",
+      OPEN_COVER: "OPEN_COVER",
+      SCENE_INTERACTION: "SCENE_INTERACTION",
+      PAGE_TURN: "PAGE_TURN",
+      QUIZ: "QUIZ",
+      ENDING: "ENDING"
+    });
+
+    const BOOKS = [
+      {
+        id: "first-path",
+        title: "初聞大道",
+        subtitle: "桃園相遇・同心立願",
+        number: "壹",
+        cover: 0xc9677b,
+        coverDark: 0x416f64,
+        page: 0xfff3d7,
+        sky: 0xf3b6bd,
+        fog: 0xf5cec4,
+        accent: 0xd46c83,
+        musicRoot: 293.66,
+        scenes: [
+          {
+            title: "相遇",
+            speaker: "桃園・故事旁白",
+            text: "桃花輕落，青年高老前人獨自走進園中。點擊他，看看誰正朝這裡走來。",
+            hint: "點擊青年高老前人，迎接兩位同行者",
+            action: "輕觸青年高老前人"
+          },
+          {
+            title: "結拜誓言",
+            speaker: "三人同聲",
+            text: "三人圍坐桃園，桌上的酒杯映著柔光。這一杯，承載著彼此的信任。",
+            hint: "點擊桌上的酒杯，許下共同的誓言",
+            action: "舉杯立願"
+          },
+          {
+            title: "桃花盛放",
+            speaker: "故事旁白",
+            text: "一句承諾，在歲月裡長成一片桃林。輕觸桃樹，讓願心開成滿園春色。",
+            hint: "點擊中央桃樹，讓整座桃園盛放",
+            action: "讓桃花盛開"
+          }
+        ],
+        quizzes: [
+          {
+            id: "heart-knot",
+            after: 2,
+            final: true,
+            question: "三人相聚時最重視的承諾是什麼？",
+            options: ["很多財寶", "誠信與同心協力"],
+            answer: 1,
+            badge: "同心結",
+            symbol: "結",
+            reward: "一份承諾，因誠信與同行而有了力量。"
+          }
+        ],
+        ending: "同心，讓相遇成為長久的同行；守信，讓願心在歲月裡慢慢開花。"
+      },
+      {
+        id: "sea-journey",
+        title: "五一出海",
+        subtitle: "風雨同舟・永不放棄",
+        number: "貳",
+        cover: 0x5f8fa1,
+        coverDark: 0x244f49,
+        page: 0xece8d7,
+        sky: 0x7aa4ad,
+        fog: 0x91adb0,
+        accent: 0x4f8f8b,
+        musicRoot: 261.63,
+        scenes: [
+          {
+            title: "受命",
+            speaker: "江畔・故事旁白",
+            text: "江面晨霧微動。談紹武老前人交付遠行的指示，青年高老前人靜靜聆聽。",
+            hint: "點擊青年高老前人，拱手領命",
+            action: "拱手領命"
+          },
+          {
+            title: "江上大霧",
+            speaker: "風雨中的輕舟",
+            text: "十九人原想由大陸航向日本，風雨忽然壓近。輕舟捲入漩渦，一次又一次在海上打轉。",
+            hint: "點擊年紀最長的朱子布老前人，問問該怎麼辦",
+            action: "請問朱子布老前人"
+          },
+          {
+            title: "平安抵達韓國",
+            speaker: "海岸・故事旁白",
+            text: "眾人守住信念，霧色漸淡。遠方的陸地，終於在晨光中清楚起來。",
+            hint: "點擊岸邊的引航燈，讓輕舟平安靠岸",
+            action: "引導輕舟靠岸"
+          }
+        ],
+        quizzes: [
+          {
+            id: "sacred-turtle",
+            after: 1,
+            final: false,
+            question: "朱子布老前人說了什麼？",
+            options: ["我們要為道捐軀了", "不要放棄，我們齊心叩首"],
+            answer: 1,
+            badge: "神龜",
+            symbol: "龜",
+            reward: "風雨之中，齊心與堅持為眾人穩住了方向。"
+          },
+          {
+            id: "maitreya",
+            after: 2,
+            final: true,
+            question: "一群人能平安出海，最關鍵的思維是什麼？",
+            options: ["永不放棄", "等人來救"],
+            answer: 0,
+            badge: "彌勒佛徽章",
+            symbol: "彌",
+            reward: "保有希望，彼此扶持，困境裡也能走出新的方向。"
+          }
+        ],
+        ending: "海上的方向曾被霧遮住，心裡的方向仍能守住。永不放棄，也不讓任何一位同行者落單。"
+      },
+      {
+        id: "taiwan-path",
+        title: "道傳台灣",
+        subtitle: "臨危沉著・願行相續",
+        number: "叁",
+        cover: 0x68717c,
+        coverDark: 0x65999d,
+        page: 0xf2ead8,
+        sky: 0x8fb8bd,
+        fog: 0xb3c7c4,
+        accent: 0x6d9ca0,
+        musicRoot: 329.63,
+        scenes: [
+          {
+            title: "大開城門",
+            speaker: "城樓前・故事旁白",
+            text: "軍人步步逼近，城門內外一片緊張。青年高老前人與柳老前人仍專心搬著沙袋。",
+            hint: "點擊城門，看看兩人如何面對眼前局勢",
+            action: "緩緩打開城門"
+          },
+          {
+            title: "船艦出海",
+            speaker: "港口・醫官",
+            text: "醫官來到港邊，告訴高老前人：船艦即將啟程，可以帶他們離開。",
+            hint: "點擊軍艦，聽見啟程的氣笛",
+            action: "鳴笛啟航"
+          },
+          {
+            title: "抵達台灣",
+            speaker: "港口・故事旁白",
+            text: "朱子布老前人留在岸邊，目送青年高老前人與柳老前人登上軍艦。",
+            hint: "點擊朱子布老前人，向遠行的夥伴揮手告別",
+            action: "揮手道別"
+          }
+        ],
+        quizzes: [
+          {
+            id: "calm-heart",
+            after: 2,
+            final: true,
+            question: "面對巨大的抉擇時，我們該學高老前人怎麼做？",
+            options: ["轉身逃跑", "保持冷靜與沉著"],
+            answer: 1,
+            badge: "臨危不亂",
+            symbol: "定",
+            reward: "心先安定下來，才能在變局中看清下一步。"
+          }
+        ],
+        ending: "沉著，讓人看清眼前的路；願心，讓跨海的一步成為道傳台灣的新起點。"
+      }
+    ];
+
+    const ui = {
+      app: document.getElementById("app"),
+      canvas: document.getElementById("webgl"),
+      trail: document.getElementById("trail"),
+      loading: document.getElementById("loading"),
+      shelf: document.getElementById("shelfUI"),
+      shelfHeading: document.querySelector(".shelf-heading"),
+      choices: Array.from(document.querySelectorAll("[data-book]")),
+      selector: document.getElementById("bookSelector"),
+      miniBooks: Array.from(document.querySelectorAll("[data-mini-book]")),
+      chapter: document.getElementById("chapterPill"),
+      back: document.getElementById("backButton"),
+      audio: document.getElementById("audioToggle"),
+      audioIcon: document.getElementById("audioIcon"),
+      audioLabel: document.getElementById("audioLabel"),
+      story: document.getElementById("storyPanel"),
+      speaker: document.getElementById("speaker"),
+      narration: document.getElementById("narration"),
+      hint: document.getElementById("interactionHint"),
+      hintText: document.getElementById("hintText"),
+      action: document.getElementById("actionButton"),
+      next: document.getElementById("nextButton"),
+      quiz: document.getElementById("quizModal"),
+      quizCard: document.getElementById("quizCard"),
+      quizTitle: document.getElementById("quizTitle"),
+      quizOptions: document.getElementById("quizOptions"),
+      quizFeedback: document.getElementById("quizFeedback"),
+      quizReward: document.getElementById("quizReward"),
+      rewardSymbol: document.getElementById("rewardSymbol"),
+      rewardTitle: document.getElementById("rewardTitle"),
+      rewardText: document.getElementById("rewardText"),
+      quizContinue: document.getElementById("quizContinue"),
+      ending: document.getElementById("endingModal"),
+      endingTitle: document.getElementById("endingTitle"),
+      endingMedals: document.getElementById("endingMedals"),
+      endingMessage: document.getElementById("endingMessage"),
+      replay: document.getElementById("replayButton"),
+      otherBook: document.getElementById("otherBookButton"),
+      toast: document.getElementById("toast"),
+      live: document.getElementById("liveRegion")
+    };
+
+    class AudioStory {
+      constructor() {
+        this.ctx = null;
+        this.master = null;
+        this.musicGain = null;
+        this.sfxGain = null;
+        this.started = false;
+        this.muted = false;
+        this.timer = null;
+        this.noteIndex = 0;
+        this.root = 293.66;
+        this.scale = [1, 9 / 8, 5 / 4, 3 / 2, 5 / 3, 2, 5 / 3, 3 / 2];
+      }
+
+      async unlock() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContext) return;
+          this.ctx = new AudioContext();
+          this.master = this.ctx.createGain();
+          this.musicGain = this.ctx.createGain();
+          this.sfxGain = this.ctx.createGain();
+          this.master.gain.value = .72;
+          this.musicGain.gain.value = .16;
+          this.sfxGain.gain.value = .5;
+          this.musicGain.connect(this.master);
+          this.sfxGain.connect(this.master);
+          this.master.connect(this.ctx.destination);
+        }
+        if (this.ctx.state === "suspended") await this.ctx.resume();
+        if (!this.started) {
+          this.started = true;
+          this.startMusic();
+          updateAudioUI();
+        }
+      }
+
+      setRoot(root) {
+        this.root = root;
+        this.noteIndex = 0;
+      }
+
+      startMusic() {
+        this.playMusicNote();
+        this.timer = window.setInterval(() => this.playMusicNote(), 880);
+      }
+
+      playMusicNote() {
+        if (!this.ctx || this.muted) return;
+        const ratio = this.scale[this.noteIndex % this.scale.length];
+        const octave = this.noteIndex % 8 > 4 ? .5 : 1;
+        const frequency = this.root * ratio * octave;
+        const now = this.ctx.currentTime;
+        const gain = this.ctx.createGain();
+        const oscA = this.ctx.createOscillator();
+        const oscB = this.ctx.createOscillator();
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.value = 1100;
+        oscA.type = "sine";
+        oscB.type = "triangle";
+        oscA.frequency.value = frequency;
+        oscB.frequency.value = frequency * 2.002;
+        oscB.detune.value = 4;
+        gain.gain.setValueAtTime(.0001, now);
+        gain.gain.exponentialRampToValueAtTime(.11, now + .12);
+        gain.gain.exponentialRampToValueAtTime(.0001, now + 1.55);
+        oscA.connect(filter);
+        oscB.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.musicGain);
+        oscA.start(now);
+        oscB.start(now);
+        oscA.stop(now + 1.6);
+        oscB.stop(now + 1.6);
+        this.noteIndex += 1;
+      }
+
+      setMuted(value) {
+        this.muted = value;
+        if (this.ctx && this.master) {
+          const now = this.ctx.currentTime;
+          this.master.gain.cancelScheduledValues(now);
+          this.master.gain.setValueAtTime(this.master.gain.value, now);
+          this.master.gain.linearRampToValueAtTime(value ? 0 : .72, now + .16);
+        }
+        updateAudioUI();
+      }
+
+      toggle() {
+        if (!this.started) {
+          this.unlock();
+          return;
+        }
+        this.setMuted(!this.muted);
+      }
+
+      oscillator(frequency, duration, type, volume, destination, delay) {
+        if (!this.ctx || this.muted) return null;
+        const now = this.ctx.currentTime + (delay || 0);
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type || "sine";
+        osc.frequency.setValueAtTime(frequency, now);
+        gain.gain.setValueAtTime(.0001, now);
+        gain.gain.exponentialRampToValueAtTime(volume || .18, now + .018);
+        gain.gain.exponentialRampToValueAtTime(.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(destination || this.sfxGain);
+        osc.start(now);
+        osc.stop(now + duration + .03);
+        return { osc, gain, now };
+      }
+
+      click() {
+        const node = this.oscillator(520, .12, "sine", .09);
+        if (node) node.osc.frequency.exponentialRampToValueAtTime(340, node.now + .1);
+      }
+
+      pop() {
+        const node = this.oscillator(250, .32, "sine", .16);
+        if (node) node.osc.frequency.exponentialRampToValueAtTime(540, node.now + .17);
+      }
+
+      chime() {
+        [0, .12, .24].forEach((delay, index) => {
+          this.oscillator([523.25, 659.25, 783.99][index], .75, "sine", .11, this.sfxGain, delay);
+        });
+      }
+
+      toast() {
+        [0, .035, .08].forEach((delay, index) => {
+          const node = this.oscillator([740, 880, 990][index], .24, "triangle", .075, this.sfxGain, delay);
+          if (node) node.osc.frequency.exponentialRampToValueAtTime([600, 720, 820][index], node.now + .2);
+        });
+      }
+
+      page() {
+        if (!this.ctx || this.muted) return;
+        const length = Math.floor(this.ctx.sampleRate * .58);
+        const buffer = this.ctx.createBuffer(1, length, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < length; i += 1) {
+          const envelope = Math.sin(Math.PI * i / length);
+          data[i] = (Math.random() * 2 - 1) * envelope;
+        }
+        const source = this.ctx.createBufferSource();
+        const band = this.ctx.createBiquadFilter();
+        const gain = this.ctx.createGain();
+        const now = this.ctx.currentTime;
+        source.buffer = buffer;
+        band.type = "bandpass";
+        band.frequency.setValueAtTime(800, now);
+        band.frequency.exponentialRampToValueAtTime(2200, now + .45);
+        band.Q.value = .7;
+        gain.gain.setValueAtTime(.0001, now);
+        gain.gain.linearRampToValueAtTime(.19, now + .08);
+        gain.gain.exponentialRampToValueAtTime(.0001, now + .58);
+        source.connect(band);
+        band.connect(gain);
+        gain.connect(this.sfxGain);
+        source.start(now);
+      }
+
+      horn() {
+        if (!this.ctx || this.muted) return;
+        [110, 146.83].forEach((frequency, index) => {
+          const node = this.oscillator(frequency, 1.65, index ? "triangle" : "sawtooth", index ? .07 : .11, this.sfxGain, index * .04);
+          if (node) {
+            node.osc.frequency.linearRampToValueAtTime(frequency * .94, node.now + 1.3);
+            node.gain.gain.cancelScheduledValues(node.now);
+            node.gain.gain.setValueAtTime(.0001, node.now);
+            node.gain.gain.linearRampToValueAtTime(index ? .07 : .11, node.now + .28);
+            node.gain.gain.setValueAtTime(index ? .07 : .11, node.now + 1.08);
+            node.gain.gain.exponentialRampToValueAtTime(.0001, node.now + 1.62);
+          }
+        });
+      }
+
+      wind() {
+        if (!this.ctx || this.muted) return;
+        const length = Math.floor(this.ctx.sampleRate * 1.2);
+        const buffer = this.ctx.createBuffer(1, length, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        let last = 0;
+        for (let i = 0; i < length; i += 1) {
+          last = last * .96 + (Math.random() * 2 - 1) * .04;
+          data[i] = last;
+        }
+        const source = this.ctx.createBufferSource();
+        const filter = this.ctx.createBiquadFilter();
+        const gain = this.ctx.createGain();
+        const now = this.ctx.currentTime;
+        source.buffer = buffer;
+        filter.type = "lowpass";
+        filter.frequency.value = 520;
+        gain.gain.setValueAtTime(.0001, now);
+        gain.gain.linearRampToValueAtTime(.16, now + .2);
+        gain.gain.exponentialRampToValueAtTime(.0001, now + 1.15);
+        source.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.sfxGain);
+        source.start(now);
+      }
+    }
+
+    class PointerTrail {
+      constructor(canvas) {
+        this.canvas = canvas;
+        this.ctx = canvas.getContext("2d");
+        this.points = [];
+        this.dpr = 1;
+        this.resize();
+        window.addEventListener("resize", () => this.resize(), { passive: true });
+        window.addEventListener("pointermove", (event) => {
+          this.points.push({
+            x: event.clientX,
+            y: event.clientY,
+            life: 1,
+            size: 4 + Math.random() * 5
+          });
+          if (this.points.length > 34) this.points.shift();
+        }, { passive: true });
+      }
+
+      resize() {
+        this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+        this.canvas.width = Math.floor(window.innerWidth * this.dpr);
+        this.canvas.height = Math.floor(window.innerHeight * this.dpr);
+        this.canvas.style.width = window.innerWidth + "px";
+        this.canvas.style.height = window.innerHeight + "px";
+        this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      }
+
+      draw() {
+        this.ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        this.ctx.globalCompositeOperation = "lighter";
+        for (let i = this.points.length - 1; i >= 0; i -= 1) {
+          const point = this.points[i];
+          point.life -= .035;
+          point.size *= .987;
+          if (point.life <= 0) {
+            this.points.splice(i, 1);
+            continue;
+          }
+          const gradient = this.ctx.createRadialGradient(point.x, point.y, 0, point.x, point.y, point.size * 2.8);
+          gradient.addColorStop(0, "rgba(255, 234, 169," + (.18 * point.life) + ")");
+          gradient.addColorStop(1, "rgba(255, 192, 129,0)");
+          this.ctx.fillStyle = gradient;
+          this.ctx.beginPath();
+          this.ctx.arc(point.x, point.y, point.size * 2.8, 0, Math.PI * 2);
+          this.ctx.fill();
+        }
+        this.ctx.globalCompositeOperation = "source-over";
+      }
+    }
+
+    const audio = new AudioStory();
+    const trail = new PointerTrail(ui.trail);
+
+    const renderer = new THREE.WebGLRenderer({
+      canvas: ui.canvas,
+      antialias: true,
+      alpha: false,
+      powerPreference: "high-performance"
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight, false);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x37201b);
+    scene.fog = new THREE.Fog(0x37201b, 23, 55);
+
+    const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, .1, 140);
+    camera.position.set(0, 8.5, 24);
+    const cameraFocus = new THREE.Vector3(0, 2.2, 0);
+    camera.lookAt(cameraFocus);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enabled = false;
+    controls.enableDamping = true;
+    controls.dampingFactor = .065;
+    controls.enablePan = false;
+    controls.minDistance = 12;
+    controls.maxDistance = 30;
+    controls.minPolarAngle = .48;
+    controls.maxPolarAngle = 1.32;
+    controls.target.copy(cameraFocus);
+
+    const hemi = new THREE.HemisphereLight(0xffeac8, 0x34252a, 1.35);
+    scene.add(hemi);
+
+    const sun = new THREE.DirectionalLight(0xffdbab, 2.25);
+    sun.position.set(8, 15, 10);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.camera.left = -18;
+    sun.shadow.camera.right = 18;
+    sun.shadow.camera.top = 18;
+    sun.shadow.camera.bottom = -18;
+    sun.shadow.bias = -.0004;
+    scene.add(sun);
+
+    const warmLamp = new THREE.PointLight(0xffad62, 28, 35, 1.8);
+    warmLamp.position.set(-9, 9, 7);
+    scene.add(warmLamp);
+
+    const clock = new THREE.Clock();
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    const waterMeshes = [];
+    const bobObjects = [];
+    const petalSystems = [];
+    const pulseObjects = [];
+    const smokePuffs = [];
+    let ambientDust = null;
+    let shelfRoot = null;
+    let bookStage = null;
+    let sceneRoot = null;
+    let coverPivot = null;
+    let selectedShelfBook = null;
+    let activeClickable = null;
+    let hoveredClickable = null;
+    let toastTimer = null;
+
+    const engine = {
+      state: STATES.BOOKSHELF,
+      locked: false,
+      bookIndex: null,
+      sceneIndex: 0,
+      interactionDone: false,
+      activeAction: null,
+      quiz: null,
+      quizAnswered: false,
+      earnedThisBook: [],
+      completedBooks: loadCompletedBooks()
+    };
+
+    function loadCompletedBooks() {
+      try {
+        const value = JSON.parse(localStorage.getItem("andong-story-progress") || "[]");
+        return Array.isArray(value) ? value : [];
+      } catch (error) {
+        return [];
+      }
+    }
+
+    function saveCompletedBooks() {
+      try {
+        localStorage.setItem("andong-story-progress", JSON.stringify(engine.completedBooks));
+      } catch (error) {
+        return;
+      }
+    }
+
+    function material(color, options) {
+      const settings = options || {};
+      return new THREE.MeshStandardMaterial({
+        color,
+        roughness: settings.roughness === undefined ? .82 : settings.roughness,
+        metalness: settings.metalness || 0,
+        flatShading: settings.flatShading === undefined ? true : settings.flatShading,
+        transparent: Boolean(settings.transparent),
+        opacity: settings.opacity === undefined ? 1 : settings.opacity,
+        emissive: settings.emissive || 0x000000,
+        emissiveIntensity: settings.emissiveIntensity || 0,
+        side: settings.side || THREE.FrontSide
+      });
+    }
+
+    function mesh(geometry, color, options) {
+      const object = new THREE.Mesh(geometry, material(color, options));
+      object.castShadow = !(options && options.noShadow);
+      object.receiveShadow = !(options && options.noReceive);
+      return object;
+    }
+
+    function box(width, height, depth, color, x, y, z, options) {
+      const object = mesh(new THREE.BoxGeometry(width, height, depth), color, options);
+      object.position.set(x || 0, y || 0, z || 0);
+      return object;
+    }
+
+    function cylinder(top, bottom, height, segments, color, x, y, z, options) {
+      const object = mesh(new THREE.CylinderGeometry(top, bottom, height, segments || 10), color, options);
+      object.position.set(x || 0, y || 0, z || 0);
+      return object;
+    }
+
+    function sphere(radius, color, x, y, z, options) {
+      const object = mesh(new THREE.IcosahedronGeometry(radius, 2), color, options);
+      object.position.set(x || 0, y || 0, z || 0);
+      return object;
+    }
+
+    function makeCanvasTexture(title, subtitle, colors) {
+      const canvas = document.createElement("canvas");
+      canvas.width = 512;
+      canvas.height = 768;
+      const context = canvas.getContext("2d");
+      const gradient = context.createLinearGradient(0, 0, 512, 768);
+      gradient.addColorStop(0, colors[0]);
+      gradient.addColorStop(1, colors[1]);
+      context.fillStyle = gradient;
+      context.fillRect(0, 0, 512, 768);
+      context.globalAlpha = .16;
+      for (let i = 0; i < 14; i += 1) {
+        context.fillStyle = i % 2 ? "#ffffff" : "#172d28";
+        context.beginPath();
+        context.arc(70 + (i * 89) % 420, 95 + (i * 137) % 600, 24 + (i % 4) * 13, 0, Math.PI * 2);
+        context.fill();
+      }
+      context.globalAlpha = 1;
+      context.strokeStyle = "rgba(255,247,218,.72)";
+      context.lineWidth = 4;
+      context.strokeRect(31, 31, 450, 706);
+      context.fillStyle = "#fff5d8";
+      context.textAlign = "center";
+      context.textBaseline = "middle";
+      context.font = "700 76px 'Noto Serif TC','Microsoft JhengHei',serif";
+      context.fillText(title, 256, 314);
+      context.fillStyle = "rgba(255,247,220,.78)";
+      context.font = "500 30px 'Noto Sans TC','Microsoft JhengHei',sans-serif";
+      context.fillText(subtitle, 256, 388);
+      context.fillStyle = "rgba(255,248,224,.88)";
+      context.font = "700 24px 'Noto Sans TC','Microsoft JhengHei',sans-serif";
+      context.fillText("安東道場・立體繪本", 256, 675);
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.colorSpace = THREE.SRGBColorSpace;
+      texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      return texture;
+    }
+
+    function makeWideTexture(title, subtitle, colors) {
+      const canvas = document.createElement("canvas");
+      canvas.width = 1024;
+      canvas.height = 256;
+      const context = canvas.getContext("2d");
+      const gradient = context.createLinearGradient(0, 0, 1024, 256);
+      gradient.addColorStop(0, colors[0]);
+      gradient.addColorStop(1, colors[1]);
+      context.fillStyle = gradient;
+      context.fillRect(0, 0, 1024, 256);
+      context.strokeStyle = "rgba(244,215,153,.78)";
+      context.lineWidth = 8;
+      context.strokeRect(18, 18, 988, 220);
+      context.textAlign = "center";
+      context.textBaseline = "middle";
+      context.fillStyle = "#fff1cc";
+      context.font = "700 82px 'Noto Serif TC','Microsoft JhengHei',serif";
+      context.fillText(title, 512, 102);
+      context.fillStyle = "rgba(255,239,207,.7)";
+      context.font = "500 31px 'Noto Sans TC','Microsoft JhengHei',sans-serif";
+      context.fillText(subtitle, 512, 184);
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.colorSpace = THREE.SRGBColorSpace;
+      texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      return texture;
+    }
+
+    function setTransform(object, position, rotation, scale) {
+      if (position) object.position.set(position[0], position[1], position[2]);
+      if (rotation) object.rotation.set(rotation[0], rotation[1], rotation[2]);
+      if (scale) object.scale.set(scale[0], scale[1], scale[2]);
+      return object;
+    }
+
+    function tagClickable(object, callback, label, kind) {
+      object.userData.clickable = true;
+      object.userData.onActivate = callback;
+      object.userData.label = label || "互動物件";
+      object.userData.kind = kind || "object";
+      return object;
+    }
+
+    function findClickable(object) {
+      let current = object;
+      while (current) {
+        if (current.userData && current.userData.clickable) return current;
+        current = current.parent;
+      }
+      return null;
+    }
+
+    function addPulse(object, radius, color, y) {
+      const ringMaterial = new THREE.MeshBasicMaterial({
+        color: color || 0xffd889,
+        transparent: true,
+        opacity: .55,
+        depthWrite: false,
+        side: THREE.DoubleSide
+      });
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(radius || .72, .045, 6, 40), ringMaterial);
+      ring.rotation.x = Math.PI / 2;
+      ring.position.y = y || .05;
+      ring.userData.interactionPulse = true;
+      object.add(ring);
+      pulseObjects.push({ object: ring, seed: Math.random() * Math.PI * 2 });
+      return ring;
+    }
+
+    function announce(text) {
+      ui.live.textContent = "";
+      window.setTimeout(() => { ui.live.textContent = text; }, 30);
+    }
+
+    function showToast(text) {
+      window.clearTimeout(toastTimer);
+      ui.toast.textContent = text;
+      ui.toast.classList.add("visible");
+      toastTimer = window.setTimeout(() => ui.toast.classList.remove("visible"), 1800);
+    }
+
+    function setNarration(speaker, text, hint) {
+      ui.speaker.textContent = speaker;
+      ui.narration.textContent = text;
+      ui.hintText.textContent = hint || "";
+      ui.hint.style.display = hint ? "flex" : "none";
+      announce(text + (hint ? "。" + hint : ""));
+    }
+
+    function updateAudioUI() {
+      if (!audio.started) {
+        ui.audio.setAttribute("aria-label", "開啟音樂");
+        ui.audio.setAttribute("aria-pressed", "false");
+        ui.audioIcon.textContent = "♫";
+        ui.audioLabel.textContent = "開啟音樂";
+      } else if (audio.muted) {
+        ui.audio.setAttribute("aria-label", "播放音樂");
+        ui.audio.setAttribute("aria-pressed", "true");
+        ui.audioIcon.textContent = "×";
+        ui.audioLabel.textContent = "音樂已靜音";
+      } else {
+        ui.audio.setAttribute("aria-label", "將音樂靜音");
+        ui.audio.setAttribute("aria-pressed", "false");
+        ui.audioIcon.textContent = "♫";
+        ui.audioLabel.textContent = "音樂播放中";
+      }
+    }
+
+    function setState(nextState) {
+      engine.state = nextState;
+      document.body.dataset.storyState = nextState;
+      updateControls();
+    }
+
+    function setLocked(value) {
+      engine.locked = value;
+      document.body.classList.toggle("is-locked", value);
+      ui.app.setAttribute("aria-busy", value ? "true" : "false");
+      updateControls();
+    }
+
+    function updateControls() {
+      const locked = engine.locked;
+      ui.choices.forEach((button) => { button.disabled = locked || engine.state !== STATES.BOOKSHELF; });
+      ui.miniBooks.forEach((button, index) => {
+        button.disabled = locked || engine.state === STATES.QUIZ || engine.state === STATES.ENDING;
+        button.classList.toggle("active", engine.bookIndex === index);
+      });
+      ui.back.disabled = locked || engine.state === STATES.QUIZ || engine.state === STATES.ENDING;
+      ui.action.disabled = locked || engine.state !== STATES.SCENE_INTERACTION || engine.interactionDone;
+      ui.next.disabled = locked || !engine.interactionDone;
+      ui.audio.disabled = locked;
+      ui.quizContinue.disabled = locked || !engine.quizAnswered;
+      ui.replay.disabled = locked;
+      ui.otherBook.disabled = locked;
+      Array.from(ui.quizOptions.querySelectorAll("button")).forEach((button) => {
+        button.disabled = locked || engine.quizAnswered;
+      });
+      ui.choices.forEach((button, index) => {
+        button.classList.toggle("completed", engine.completedBooks.includes(index));
+      });
+    }
+
+    function tween(target, vars) {
+      return new Promise((resolve) => {
+        const settings = Object.assign({}, vars);
+        const oldComplete = settings.onComplete;
+        settings.duration = (settings.duration || 0) * durationScale;
+        settings.onComplete = () => {
+          if (oldComplete) oldComplete();
+          resolve();
+        };
+        gsap.to(target, settings);
+      });
+    }
+
+    function moveCamera(position, target, duration, ease) {
+      return new Promise((resolve) => {
+        const time = (duration || 1.2) * durationScale;
+        const timeline = gsap.timeline({
+          onUpdate: () => {
+            camera.lookAt(cameraFocus);
+            controls.target.copy(cameraFocus);
+          },
+          onComplete: resolve
+        });
+        timeline.to(camera.position, {
+          x: position[0],
+          y: position[1],
+          z: position[2],
+          duration: time,
+          ease: ease || "power2.inOut"
+        }, 0);
+        timeline.to(cameraFocus, {
+          x: target[0],
+          y: target[1],
+          z: target[2],
+          duration: time,
+          ease: ease || "power2.inOut"
+        }, 0);
+      });
+    }
+
+    function setSceneColor(color, fogColor, duration) {
+      const targetColor = new THREE.Color(color);
+      const targetFog = new THREE.Color(fogColor === undefined ? color : fogColor);
+      gsap.to(scene.background, {
+        r: targetColor.r,
+        g: targetColor.g,
+        b: targetColor.b,
+        duration: (duration || .8) * durationScale,
+        ease: "power2.inOut"
+      });
+      gsap.to(scene.fog.color, {
+        r: targetFog.r,
+        g: targetFog.g,
+        b: targetFog.b,
+        duration: (duration || .8) * durationScale,
+        ease: "power2.inOut"
+      });
+    }
+
+    function disposeRoot(root) {
+      if (!root) return;
+      root.traverse((child) => {
+        gsap.killTweensOf(child.position);
+        gsap.killTweensOf(child.rotation);
+        gsap.killTweensOf(child.scale);
+        if (child.geometry) child.geometry.dispose();
+        if (child.material) {
+          const materials = Array.isArray(child.material) ? child.material : [child.material];
+          materials.forEach((item) => {
+            if (item.map) item.map.dispose();
+            item.dispose();
+          });
+        }
+      });
+      if (root.parent) root.parent.remove(root);
+    }
+
+    function clearDynamicLists() {
+      waterMeshes.length = 0;
+      bobObjects.length = 0;
+      petalSystems.length = 0;
+      pulseObjects.length = 0;
+      smokePuffs.length = 0;
+      activeClickable = null;
+      hoveredClickable = null;
+    }
+
+    function createFullHairstyle(color, direction, combed) {
+      const hair = new THREE.Group();
+      const back = sphere(.535, color, 0, .01, -.095);
+      back.scale.set(.98, 1, .88);
+      hair.add(back);
+
+      const crown = mesh(new THREE.SphereGeometry(.58, 20, 12, 0, Math.PI * 2, 0, Math.PI * .39), color);
+      crown.position.set(0, .04, -.02);
+      crown.scale.set(.94, 1, .94);
+      hair.add(crown);
+
+      const fringe = sphere(.2, color, direction * -.09, .33, .44);
+      fringe.scale.set(combed ? 1.32 : 1.45, combed ? .42 : .48, .52);
+      fringe.rotation.z = direction * -.1;
+      hair.add(fringe);
+
+      const part = sphere(.14, color, direction * .3, .28, .37);
+      part.scale.set(.75, .75, .9);
+      part.rotation.z = direction * .2;
+      hair.add(part);
+
+      [-1, 1].forEach((side) => {
+        const temple = sphere(.115, color, side * .46, .1, -.02);
+        temple.scale.set(.55, 1.75, .98);
+        hair.add(temple);
+      });
+      return hair;
+    }
+
+    function createCharacter(options) {
+      const settings = Object.assign({
+        robe: 0x668c7d,
+        trim: 0xe3c277,
+        skin: 0xf1c7a6,
+        hair: 0x322927,
+        age: "young",
+        scale: 1,
+        name: "人物"
+      }, options || {});
+
+      const isYoungAdult = /高老前人|柳老/.test(settings.name);
+      const isTan = settings.name === "談紹武老前人";
+      if (isYoungAdult) settings.age = "young";
+
+      const group = new THREE.Group();
+      group.name = settings.name;
+      if (isYoungAdult) group.userData.ageRange = "20–30";
+
+      const robe = cylinder(.43, .64, 1.35, 9, settings.robe, 0, .92, 0);
+      group.add(robe);
+
+      const collarLeft = box(.1, .48, .045, settings.trim, -.075, 1.42, .43, { noShadow: true });
+      collarLeft.rotation.z = -.38;
+      const collarRight = collarLeft.clone();
+      collarRight.position.x = .075;
+      collarRight.rotation.z = .38;
+      group.add(collarLeft, collarRight);
+
+      const belt = cylinder(.5, .5, .12, 10, settings.trim, 0, .72, 0);
+      group.add(belt);
+
+      const head = new THREE.Group();
+      head.position.set(0, 2.02, 0);
+      const face = sphere(.55, settings.skin, 0, 0, 0);
+      face.scale.set(isYoungAdult ? .9 : .92, isYoungAdult ? 1.04 : 1.02, isYoungAdult ? .9 : .92);
+      head.add(face);
+
+      const hairColor = isYoungAdult ? 0x292725 : settings.age === "elder" ? 0xd7d0c5 : settings.age === "middle" ? 0x5d514d : settings.hair;
+      if (isYoungAdult || isTan) {
+        head.add(createFullHairstyle(hairColor, settings.name.includes("柳老") ? -1 : 1, isTan));
+      } else {
+        const hair = sphere(.53, hairColor, 0, .27, -.06);
+        hair.scale.set(.94, .48, .92);
+        head.add(hair);
+
+        if (settings.age !== "young") {
+          const sideHairL = sphere(.12, hairColor, -.45, .03, -.02);
+          const sideHairR = sideHairL.clone();
+          sideHairR.position.x = .45;
+          head.add(sideHairL, sideHairR);
+        }
+      }
+
+      const eyeMaterial = new THREE.MeshStandardMaterial({ color: 0x2e2523, roughness: .5 });
+      const eyeL = new THREE.Mesh(new THREE.SphereGeometry(.047, 8, 6), eyeMaterial);
+      eyeL.position.set(-.18, .04, .5);
+      const eyeR = eyeL.clone();
+      eyeR.position.x = .18;
+      head.add(eyeL, eyeR);
+
+      const browL = box(.15, .025, .025, hairColor, -.18, .16, .505, { noShadow: true });
+      browL.rotation.z = -.06;
+      const browR = browL.clone();
+      browR.position.x = .18;
+      browR.rotation.z = .06;
+      head.add(browL, browR);
+
+      const nose = mesh(new THREE.ConeGeometry(.065, .18, 7), settings.skin);
+      nose.rotation.x = Math.PI / 2;
+      nose.position.set(0, -.055, .55);
+      head.add(nose);
+
+      const smile = mesh(new THREE.TorusGeometry(.12, .018, 5, 14, Math.PI), 0x9b5d58, { noShadow: true });
+      smile.rotation.z = Math.PI;
+      smile.position.set(0, -.22, .51);
+      head.add(smile);
+
+      if (settings.age === "elder") {
+        const beard = mesh(new THREE.ConeGeometry(.19, .5, 8), 0xe0d8cd);
+        beard.position.set(0, -.43, .4);
+        beard.rotation.x = -.12;
+        head.add(beard);
+      }
+
+      group.add(head);
+
+      function makeArm(side) {
+        const pivot = new THREE.Group();
+        pivot.position.set(side * .49, 1.51, 0);
+        const sleeve = cylinder(.17, .21, .72, 8, settings.robe, 0, -.31, 0);
+        const hand = sphere(.15, settings.skin, 0, -.72, 0);
+        pivot.add(sleeve, hand);
+        pivot.rotation.z = side * -.12;
+        return pivot;
+      }
+
+      const leftArm = makeArm(-1);
+      const rightArm = makeArm(1);
+      group.add(leftArm, rightArm);
+
+      const legL = cylinder(.13, .14, .54, 8, 0x3b4444, -.23, .28, 0);
+      const legR = legL.clone();
+      legR.position.x = .23;
+      const shoeL = sphere(.17, 0x2e2928, -.23, .05, .09);
+      shoeL.scale.set(1, .55, 1.35);
+      const shoeR = shoeL.clone();
+      shoeR.position.x = .23;
+      group.add(legL, legR, shoeL, shoeR);
+
+      group.scale.setScalar(settings.scale);
+      group.userData.isCharacter = true;
+      group.userData.head = head;
+      group.userData.leftArm = leftArm;
+      group.userData.rightArm = rightArm;
+      group.userData.baseScale = settings.scale;
+      group.userData.label = settings.name;
+      tagClickable(group, () => characterBounce(group), settings.name, "character");
+      return group;
+    }
+
+    function createMiniPerson(color, skin, elder, name) {
+      const group = new THREE.Group();
+      const body = cylinder(.13, .18, .42, 7, color, 0, .25, 0);
+      const head = sphere(.16, skin || 0xe8b995, 0, .58, 0);
+      group.add(body, head);
+      if (/高老前人|柳老/.test(name || "")) {
+        const hair = createFullHairstyle(0x292725, name.includes("柳老") ? -1 : 1, false);
+        hair.scale.setScalar(.31);
+        head.add(hair);
+        group.name = name;
+        group.userData.ageRange = "20–30";
+      } else {
+        const hair = sphere(.155, elder ? 0xd7d0c5 : 0x332b29, 0, .66, -.025);
+        hair.scale.y = .45;
+        group.add(hair);
+      }
+      group.userData.head = head;
+      return group;
+    }
+
+    function characterBounce(character) {
+      return new Promise((resolve) => {
+        const base = character.userData.baseScale || character.scale.x || 1;
+        const head = character.userData.head;
+        const timeline = gsap.timeline({ onComplete: resolve });
+        timeline.to(character.scale, {
+          x: base * 1.12,
+          y: base * .78,
+          z: base * 1.12,
+          duration: .13 * durationScale,
+          ease: "power2.in"
+        });
+        timeline.to(character.scale, {
+          x: base * .92,
+          y: base * 1.13,
+          z: base * .92,
+          duration: .18 * durationScale,
+          ease: "power2.out"
+        });
+        timeline.to(character.scale, {
+          x: base,
+          y: base,
+          z: base,
+          duration: .42 * durationScale,
+          ease: "elastic.out(1,.35)"
+        });
+        if (head) {
+          timeline.to(head.rotation, {
+            y: .22,
+            duration: .16 * durationScale,
+            yoyo: true,
+            repeat: 1
+          }, 0);
+        }
+      });
+    }
+
+    function waveCharacter(character, repeat) {
+      const arm = character.userData.rightArm;
+      if (!arm) return Promise.resolve();
+      return new Promise((resolve) => {
+        const timeline = gsap.timeline({ onComplete: resolve });
+        timeline.to(arm.rotation, {
+          z: -2.15,
+          x: -.2,
+          duration: .34 * durationScale,
+          ease: "back.out(2)"
+        });
+        timeline.to(arm.rotation, {
+          x: .28,
+          duration: .22 * durationScale,
+          yoyo: true,
+          repeat: Math.max(1, (repeat || 3) * 2 - 1),
+          ease: "sine.inOut"
+        });
+        timeline.to(arm.rotation, {
+          z: -.12,
+          x: 0,
+          duration: .4 * durationScale,
+          ease: "power2.inOut"
+        });
+      });
+    }
+
+    function bowCharacter(character) {
+      const left = character.userData.leftArm;
+      const right = character.userData.rightArm;
+      return new Promise((resolve) => {
+        const timeline = gsap.timeline({ onComplete: resolve });
+        if (left && right) {
+          timeline.to(left.rotation, { x: -.75, z: -.8, duration: .35 * durationScale }, 0);
+          timeline.to(right.rotation, { x: -.75, z: .8, duration: .35 * durationScale }, 0);
+        }
+        timeline.to(character.rotation, {
+          x: .38,
+          duration: .45 * durationScale,
+          ease: "power2.inOut"
+        }, .08 * durationScale);
+        timeline.to(character.rotation, {
+          x: 0,
+          duration: .58 * durationScale,
+          ease: "power2.inOut"
+        }, .72 * durationScale);
+        if (left && right) {
+          timeline.to(left.rotation, { x: 0, z: .12, duration: .35 * durationScale }, .9 * durationScale);
+          timeline.to(right.rotation, { x: 0, z: -.12, duration: .35 * durationScale }, .9 * durationScale);
+        }
+      });
+    }
+
+    function createPeachTree(openAmount) {
+      const group = new THREE.Group();
+      const trunk = cylinder(.22, .34, 2.25, 8, 0x6d4535, 0, 1.1, 0);
+      group.add(trunk);
+
+      const branchA = cylinder(.1, .16, 1.35, 7, 0x76503d, -.3, 2.05, 0);
+      branchA.rotation.z = -.58;
+      const branchB = branchA.clone();
+      branchB.position.x = .34;
+      branchB.rotation.z = .62;
+      const branchC = cylinder(.08, .13, 1.05, 7, 0x76503d, .02, 2.25, -.14);
+      branchC.rotation.x = .54;
+      group.add(branchA, branchB, branchC);
+
+      const foliage = new THREE.Group();
+      const leafPositions = [
+        [-.74, 2.5, .05, .82],
+        [.72, 2.55, .02, .88],
+        [0, 2.9, -.1, 1.02],
+        [-.15, 2.42, .48, .78],
+        [.12, 2.55, -.56, .72]
+      ];
+      leafPositions.forEach((item, index) => {
+        const leaf = sphere(item[3], index % 2 ? 0x57916d : 0x6aa879, item[0], item[1], item[2]);
+        leaf.scale.set(1.15, .78, 1.03);
+        foliage.add(leaf);
+      });
+      group.add(foliage);
+
+      const blossoms = new THREE.Group();
+      const blossomColors = [0xf6a9b5, 0xf5c0c6, 0xffd3d4, 0xe98fa6];
+      for (let i = 0; i < 24; i += 1) {
+        const angle = i * 2.399;
+        const radius = .35 + (i % 6) * .16;
+        const bloom = sphere(.11 + (i % 3) * .018, blossomColors[i % blossomColors.length],
+          Math.cos(angle) * radius,
+          2.55 + Math.sin(i * 1.7) * .52,
+          Math.sin(angle) * radius * .7
+        );
+        bloom.scale.setScalar(openAmount === undefined ? 1 : openAmount);
+        blossoms.add(bloom);
+      }
+      group.add(blossoms);
+      group.userData.blossoms = blossoms;
+      return group;
+    }
+
+    function createPetals(count, area, color) {
+      const geometry = new THREE.BufferGeometry();
+      const positions = new Float32Array(count * 3);
+      const speeds = new Float32Array(count);
+      for (let i = 0; i < count; i += 1) {
+        positions[i * 3] = (Math.random() - .5) * area;
+        positions[i * 3 + 1] = .6 + Math.random() * 5.5;
+        positions[i * 3 + 2] = (Math.random() - .5) * area * .55;
+        speeds[i] = .18 + Math.random() * .34;
+      }
+      geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+      const points = new THREE.Points(geometry, new THREE.PointsMaterial({
+        color: color || 0xf7b4c0,
+        size: .11,
+        transparent: true,
+        opacity: .82,
+        depthWrite: false,
+        sizeAttenuation: true
+      }));
+      points.position.y = 0;
+      petalSystems.push({ points, speeds, area });
+      return points;
+    }
+
+    function createWater(width, depth, color, opacity) {
+      const geometry = new THREE.PlaneGeometry(width, depth, 28, 15);
+      const waterMaterial = new THREE.MeshStandardMaterial({
+        color,
+        roughness: .38,
+        metalness: .05,
+        transparent: true,
+        opacity: opacity === undefined ? .82 : opacity,
+        side: THREE.DoubleSide,
+        flatShading: true
+      });
+      const water = new THREE.Mesh(geometry, waterMaterial);
+      water.rotation.x = -Math.PI / 2;
+      water.receiveShadow = true;
+      const attribute = geometry.getAttribute("position");
+      waterMeshes.push({
+        mesh: water,
+        base: Float32Array.from(attribute.array),
+        phase: Math.random() * Math.PI * 2,
+        amplitude: .09
+      });
+      return water;
+    }
+
+    function createCloud(color, scaleValue) {
+      const group = new THREE.Group();
+      const pieces = [
+        [-.7, 0, 0, .65],
+        [0, .2, 0, .85],
+        [.72, -.02, .02, .62],
+        [.15, -.16, .35, .62]
+      ];
+      pieces.forEach((item) => {
+        const cloud = sphere(item[3], color, item[0], item[1], item[2], { transparent: true, opacity: .9 });
+        cloud.scale.y = .65;
+        group.add(cloud);
+      });
+      group.scale.setScalar(scaleValue || 1);
+      return group;
+    }
+
+    function createBoat(passengerCount, stormMode) {
+      const group = new THREE.Group();
+      group.name = "輕舟";
+
+      const hull = box(6.4, .72, 2.15, stormMode ? 0x5b3c31 : 0x744c36, 0, .58, 0);
+      hull.rotation.z = -.02;
+      const bow = mesh(new THREE.ConeGeometry(1.12, 1.8, 5), stormMode ? 0x5b3c31 : 0x744c36);
+      bow.rotation.z = -Math.PI / 2;
+      bow.position.set(3.95, .63, 0);
+      bow.scale.z = .84;
+      const stern = bow.clone();
+      stern.rotation.z = Math.PI / 2;
+      stern.position.x = -3.95;
+      const deck = box(6.1, .13, 1.85, 0xb27a4d, 0, 1.01, 0);
+      group.add(hull, bow, stern, deck);
+
+      const railMaterial = material(0xd3a06a);
+      [-.9, .9].forEach((z) => {
+        const rail = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, 6.6, 6), railMaterial);
+        rail.rotation.z = Math.PI / 2;
+        rail.position.set(0, 1.45, z);
+        rail.castShadow = true;
+        group.add(rail);
+        for (let x = -3; x <= 3; x += 1) {
+          const post = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, .5, 6), railMaterial);
+          post.position.set(x, 1.23, z);
+          group.add(post);
+        }
+      });
+
+      const passengers = new THREE.Group();
+      const total = Math.max(1, passengerCount || 1);
+      let zhu = null;
+      for (let i = 0; i < total; i += 1) {
+        if (i === total - 1 && total >= 10) {
+          zhu = createCharacter({
+            name: "朱子布老前人",
+            robe: 0xa07850,
+            trim: 0xe6c983,
+            age: "elder",
+            scale: .42
+          });
+          zhu.position.set(-2.75, 1.03, .44);
+          zhu.userData.baseScale = .42;
+          passengers.add(zhu);
+        } else {
+          const person = createMiniPerson([0x5f7f7d, 0x7d6861, 0x557598, 0x876d4d][i % 4], 0xe8b995, i % 8 === 0, i === 0 ? "青年高老前人" : i === 1 ? "青年柳老前人" : "");
+          const row = Math.floor(i / 6);
+          const col = i % 6;
+          person.position.set(-2.3 + col * .91, 1.03, -.58 + row * .56);
+          passengers.add(person);
+        }
+      }
+      group.add(passengers);
+
+      const mast = cylinder(.045, .065, 3.3, 7, 0x71513b, 0, 2.65, 0);
+      const sail = mesh(new THREE.PlaneGeometry(2.4, 2.1), 0xe9dfc5, { side: THREE.DoubleSide });
+      sail.position.set(.08, 3.05, .03);
+      sail.rotation.y = Math.PI / 2;
+      sail.scale.x = .92;
+      group.add(mast, sail);
+
+      group.userData.zhu = zhu;
+      group.userData.passengers = passengers;
+      bobObjects.push({ object: group, baseY: group.position.y, amplitude: stormMode ? .19 : .08, speed: stormMode ? 2.7 : 1.3, roll: stormMode ? .075 : .018 });
+      return group;
+    }
+
+    function createShip() {
+      const group = new THREE.Group();
+      group.name = "軍艦";
+      const hull = box(7.8, .9, 2.45, 0x4f5b62, 0, .62, 0, { roughness: .62, metalness: .18 });
+      const bow = mesh(new THREE.ConeGeometry(1.22, 2.2, 6), 0x4f5b62, { roughness: .62, metalness: .18 });
+      bow.rotation.z = -Math.PI / 2;
+      bow.position.set(5, .67, 0);
+      bow.scale.z = .92;
+      const lowerHull = box(7.4, .45, 2.1, 0x2d3e48, 0, .12, 0);
+      const deck = box(6.5, .18, 2.15, 0xb3b1a5, -.25, 1.16, 0);
+      const cabin = box(2.35, 1.25, 1.6, 0xd4d2c5, -.3, 1.82, 0);
+      const roof = box(2.7, .14, 1.82, 0x6d7374, -.3, 2.5, 0);
+      const chimney = cylinder(.27, .34, 1.3, 10, 0x794f43, -1.1, 3.16, 0);
+      const chimneyBand = cylinder(.31, .31, .2, 10, 0x2f3436, -1.1, 3.63, 0);
+      const mast = cylinder(.045, .07, 3.15, 8, 0x3c484c, 1.25, 3.1, 0);
+      group.add(hull, bow, lowerHull, deck, cabin, roof, chimney, chimneyBand, mast);
+
+      for (let i = 0; i < 4; i += 1) {
+        const windowMesh = box(.34, .32, .04, 0x94c6d2, -.98 + i * .48, 2.05, .82, { emissive: 0x4d8b9a, emissiveIntensity: .3, noShadow: true });
+        group.add(windowMesh);
+      }
+
+      for (let i = 0; i < 5; i += 1) {
+        const puff = sphere(.23 + i * .035, 0xc9cbc7, -1.1, 3.95 + i * .18, 0, { transparent: true, opacity: .42 });
+        puff.userData.phase = i * .8;
+        puff.userData.baseY = puff.position.y;
+        group.add(puff);
+        smokePuffs.push(puff);
+      }
+
+      bobObjects.push({ object: group, baseY: group.position.y, amplitude: .055, speed: 1.15, roll: .009 });
+      return group;
+    }
+
+    function createSandbag(x, y, z, rotation) {
+      const bag = sphere(.48, 0xb89c72, x, y, z);
+      bag.scale.set(1.5, .55, .75);
+      bag.rotation.y = rotation || 0;
+      return bag;
+    }
+
+    function createLantern(color) {
+      const group = new THREE.Group();
+      const base = cylinder(.22, .31, .22, 8, 0x59443b, 0, .11, 0);
+      const stem = cylinder(.04, .05, 1.25, 7, 0x59443b, 0, .82, 0);
+      const light = sphere(.26, color || 0xffd47d, 0, 1.5, 0, { emissive: color || 0xffd47d, emissiveIntensity: 2.2 });
+      const cap = mesh(new THREE.ConeGeometry(.35, .28, 8), 0x59443b);
+      cap.position.set(0, 1.8, 0);
+      group.add(base, stem, light, cap);
+      const point = new THREE.PointLight(color || 0xffd47d, 12, 7, 2);
+      point.position.set(0, 1.5, 0);
+      group.add(point);
+      return group;
+    }
+
+    function createSoldier(color) {
+      const group = new THREE.Group();
+      const body = cylinder(.28, .34, 1.1, 7, color || 0x596166, 0, .83, 0);
+      const head = sphere(.3, 0xd8ad8e, 0, 1.62, 0);
+      const helmet = sphere(.33, 0x3f484b, 0, 1.78, -.02);
+      helmet.scale.y = .52;
+      const spear = cylinder(.025, .035, 2.8, 6, 0x3e3631, .43, 1.2, 0);
+      const tip = mesh(new THREE.ConeGeometry(.08, .3, 6), 0xb4bab7, { metalness: .45 });
+      tip.position.set(.43, 2.72, 0);
+      group.add(body, head, helmet, spear, tip);
+      return group;
+    }
+
+    function createAmbientDust() {
+      const geometry = new THREE.BufferGeometry();
+      const count = 170;
+      const positions = new Float32Array(count * 3);
+      for (let i = 0; i < count; i += 1) {
+        positions[i * 3] = (Math.random() - .5) * 32;
+        positions[i * 3 + 1] = Math.random() * 16;
+        positions[i * 3 + 2] = (Math.random() - .5) * 18;
+      }
+      geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+      ambientDust = new THREE.Points(geometry, new THREE.PointsMaterial({
+        color: 0xffe0a1,
+        size: .045,
+        transparent: true,
+        opacity: .44,
+        depthWrite: false
+      }));
+      scene.add(ambientDust);
+    }
+
+    function createShelfBook(book, index) {
+      const group = new THREE.Group();
+      group.name = book.title;
+      const pageBlock = box(2.58, 4.18, .72, 0xf4e4bf, 0, 0, 0);
+      const front = box(2.76, 4.38, .13, book.cover, 0, 0, .43, { roughness: .68 });
+      const back = box(2.76, 4.38, .13, book.coverDark, 0, 0, -.43, { roughness: .68 });
+      const spine = box(.24, 4.42, .92, book.coverDark, -1.32, 0, 0, { roughness: .68 });
+      group.add(pageBlock, front, back, spine);
+
+      const texture = makeCanvasTexture(book.title, book.subtitle, [
+        "#" + new THREE.Color(book.cover).getHexString(),
+        "#" + new THREE.Color(book.coverDark).getHexString()
+      ]);
+      const label = new THREE.Mesh(
+        new THREE.PlaneGeometry(2.45, 3.92),
+        new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false })
+      );
+      label.position.z = .502;
+      group.add(label);
+
+      const bookmark = box(.18, .65, .045, 0xe8c16a, .73, -2.34, .1, { noShadow: true });
+      group.add(bookmark);
+      group.position.set((index - 1) * 5.15, 2.2, -.35);
+      group.rotation.y = (index - 1) * -.055;
+      group.userData.home = group.position.clone();
+      group.userData.bookIndex = index;
+      tagClickable(group, () => chooseBook(index), book.title, "book");
+      return group;
+    }
+
+    function buildShelf(resetCamera) {
+      clearDynamicLists();
+      shelfRoot = new THREE.Group();
+      shelfRoot.name = "木質書架";
+
+      const wall = box(36, 20, 1.2, 0x4e2d26, 0, 7.5, -6.8, { roughness: .95 });
+      const floor = box(38, .7, 24, 0x38221e, 0, -.9, 0, { roughness: .94 });
+      shelfRoot.add(wall, floor);
+
+      const back = box(22.5, 12.5, 1.15, 0x5b3428, 0, 5.25, -3.9, { roughness: .9 });
+      const inner = box(19.8, 9.3, .32, 0x3a211d, 0, 5.2, -3.22, { roughness: .96 });
+      const left = box(1.05, 12.8, 2.25, 0x7d4c34, -11.15, 5.3, -3.2);
+      const right = left.clone();
+      right.position.x = 11.15;
+      const top = box(23.3, 1, 2.25, 0x8b583c, 0, 11.45, -3.2);
+      const bottom = box(23.3, 1, 2.4, 0x75462f, 0, -.78, -3.12);
+      shelfRoot.add(back, inner, left, right, top, bottom);
+
+      [-.1, 4.55].forEach((y) => {
+        const shelf = box(21.7, .5, 2.35, 0x89573a, 0, y, -3.05);
+        shelfRoot.add(shelf);
+      });
+
+      const arch = mesh(new THREE.TorusGeometry(10.3, .42, 10, 40, Math.PI), 0xa36d49);
+      arch.position.set(0, 7.2, -2.82);
+      arch.rotation.z = 0;
+      shelfRoot.add(arch);
+
+      const titlePlate = box(7.3, 1.25, .22, 0x3e2520, 0, 9.7, -2.47, { roughness: .75 });
+      shelfRoot.add(titlePlate);
+      const plateTexture = makeWideTexture("安東道場", "立體故事書房", ["#5b3428", "#36201c"]);
+      const plateLabel = new THREE.Mesh(
+        new THREE.PlaneGeometry(5.9, .95),
+        new THREE.MeshBasicMaterial({ map: plateTexture, transparent: true, depthWrite: false })
+      );
+      plateLabel.position.set(0, 9.7, -2.33);
+      shelfRoot.add(plateLabel);
+
+      BOOKS.forEach((book, index) => {
+        const shelfBook = createShelfBook(book, index);
+        shelfRoot.add(shelfBook);
+      });
+
+      const deskTop = box(26, .9, 9, 0x6d402d, 0, -.15, 4.6, { roughness: .86 });
+      deskTop.receiveShadow = true;
+      const deskFront = box(22, 3.4, .72, 0x553023, 0, -2.05, 7.4);
+      shelfRoot.add(deskTop, deskFront);
+
+      const lampBase = cylinder(.7, .92, .25, 12, 0x8d6d3f, -8.8, .46, 2.3, { metalness: .22 });
+      const lampStem = cylinder(.08, .1, 2.5, 10, 0xb08a4f, -8.8, 1.65, 2.3, { metalness: .3 });
+      const shade = mesh(new THREE.ConeGeometry(1.05, 1.2, 12, 1, true), 0xe8c988, { transparent: true, opacity: .82, side: THREE.DoubleSide });
+      shade.position.set(-8.8, 3.02, 2.3);
+      shade.rotation.x = Math.PI;
+      shelfRoot.add(lampBase, lampStem, shade);
+
+      const pot = cylinder(.48, .68, .7, 9, 0xa66048, 8.5, .68, 2.5);
+      shelfRoot.add(pot);
+      for (let i = 0; i < 7; i += 1) {
+        const leaf = sphere(.38, i % 2 ? 0x4f7a58 : 0x668c5e,
+          8.5 + Math.cos(i * 2.1) * .45,
+          1.45 + (i % 3) * .35,
+          2.5 + Math.sin(i * 2.1) * .35
+        );
+        leaf.scale.set(.65, 1.25, .45);
+        leaf.rotation.z = (i - 3) * .18;
+        shelfRoot.add(leaf);
+      }
+
+      scene.add(shelfRoot);
+      setSceneColor(0x37201b, 0x37201b, .6);
+      if (resetCamera !== false) {
+        camera.position.set(0, 7.3, 24);
+        cameraFocus.set(0, 3.15, -1);
+        camera.lookAt(cameraFocus);
+        controls.target.copy(cameraFocus);
+      }
+      audio.setRoot(293.66);
+      return shelfRoot;
+    }
+
+    function buildBookStage(book) {
+      bookStage = new THREE.Group();
+      bookStage.name = book.title + "・立體舞台";
+
+      const backdrop = box(38, 19, 1.1, 0x46302a, 0, 7.2, -10.5, { roughness: .95 });
+      const floor = box(38, .7, 25, 0x352521, 0, -1.2, 0, { roughness: .94 });
+      const tableTop = box(27, .82, 13, 0x6f4935, 0, -.74, 1.1, { roughness: .88 });
+      tableTop.receiveShadow = true;
+      bookStage.add(backdrop, floor, tableTop);
+
+      const bottomCover = box(16.5, .2, 8.35, book.coverDark, 0, -.26, 0, { roughness: .72 });
+      const leftPages = box(7.9, .29, 7.95, book.page, -4.05, -.05, 0, { roughness: .96 });
+      const rightPages = box(7.9, .29, 7.95, book.page, 4.05, -.05, 0, { roughness: .96 });
+      const spine = cylinder(.19, .19, 8.05, 12, book.coverDark, 0, .05, 0);
+      spine.rotation.x = Math.PI / 2;
+      bookStage.add(bottomCover, leftPages, rightPages, spine);
+
+      for (let i = 0; i < 8; i += 1) {
+        const lineColor = i % 2 ? 0xe6d7b8 : 0xd9c7a3;
+        const leftLine = box(7.65, .012, .025, lineColor, -4.05, .105 + i * .018, 3.94 - i * .012, { noShadow: true });
+        const rightLine = leftLine.clone();
+        rightLine.position.x = 4.05;
+        bookStage.add(leftLine, rightLine);
+      }
+
+      coverPivot = new THREE.Group();
+      coverPivot.position.set(0, .24, 0);
+      const coverGeometry = new THREE.BoxGeometry(8.18, .22, 8.22);
+      coverGeometry.translate(4.09, 0, 0);
+      const cover = new THREE.Mesh(coverGeometry, material(book.cover, { roughness: .68 }));
+      cover.castShadow = true;
+      cover.receiveShadow = true;
+      coverPivot.add(cover);
+
+      const coverTexture = makeCanvasTexture(book.title, book.subtitle, [
+        "#" + new THREE.Color(book.cover).getHexString(),
+        "#" + new THREE.Color(book.coverDark).getHexString()
+      ]);
+      const coverLabel = new THREE.Mesh(
+        new THREE.PlaneGeometry(6.7, 6.25),
+        new THREE.MeshBasicMaterial({ map: coverTexture, transparent: true, side: THREE.DoubleSide, depthWrite: false })
+      );
+      coverLabel.rotation.x = -Math.PI / 2;
+      coverLabel.position.set(4.1, .12, 0);
+      coverPivot.add(coverLabel);
+      bookStage.add(coverPivot);
+
+      const light = new THREE.PointLight(book.accent, 18, 24, 2);
+      light.position.set(0, 7, 4);
+      bookStage.add(light);
+      scene.add(bookStage);
+      return bookStage;
+    }
+
+    function mountScene(root) {
+      root.position.y = .14;
+      root.scale.set(1, .025, .025);
+      bookStage.add(root);
+      sceneRoot = root;
+      return root;
+    }
+
+    function createSceneGround(color, radius) {
+      const ground = cylinder(radius || 7.3, radius || 7.3, .12, 42, color, 0, .02, 0);
+      ground.scale.z = .52;
+      ground.receiveShadow = true;
+      return ground;
+    }
+
+    function buildFirstMeeting() {
+      const root = mountScene(new THREE.Group());
+      root.name = "桃園相遇";
+      root.add(createSceneGround(0x86aa78, 7.5));
+
+      const treeData = [
+        [-5.6, -2.1, .9],
+        [-3.6, -2.8, .8],
+        [5.6, -2.1, .9],
+        [3.7, -2.9, .78],
+        [0, -3.5, .72]
+      ];
+      treeData.forEach((item) => {
+        const tree = createPeachTree(1);
+        tree.position.set(item[0], 0, item[1]);
+        tree.scale.setScalar(item[2]);
+        root.add(tree);
+      });
+      root.add(createPetals(64, 15, 0xffb2c1));
+
+      const stonePath = new THREE.Group();
+      for (let i = 0; i < 8; i += 1) {
+        const stone = sphere(.44 + (i % 2) * .08, 0xc8b9a0, (i % 2 ? .25 : -.28), .09, 3.2 - i * .72);
+        stone.scale.set(1.2, .22, .8);
+        stone.rotation.y = i * .47;
+        stonePath.add(stone);
+      }
+      root.add(stonePath);
+
+      const gao = createCharacter({
+        name: "青年高老前人",
+        robe: 0x5f8875,
+        trim: 0xe7c777,
+        age: "young"
+      });
+      gao.position.set(0, .08, .8);
+      root.add(gao);
+
+      const liu = createCharacter({
+        name: "青年柳老",
+        robe: 0x6686a2,
+        trim: 0xd9ca8b,
+        age: "young",
+        scale: .94
+      });
+      liu.position.set(-9.2, .08, .2);
+      liu.userData.baseScale = .94;
+      root.add(liu);
+
+      const tan = createCharacter({
+        name: "談紹武老前人",
+        robe: 0x9b6b55,
+        trim: 0xe7c57d,
+        age: "middle",
+        scale: 1.03
+      });
+      tan.position.set(9.2, .08, -.1);
+      tan.userData.baseScale = 1.03;
+      root.add(tan);
+
+      addPulse(gao, .78, 0xffd681, .06);
+      setSceneTarget(gao, async () => {
+        audio.pop();
+        await Promise.all([
+          characterBounce(gao),
+          tween(liu.position, { x: -2.55, duration: 1.12, ease: "power3.out" }),
+          tween(tan.position, { x: 2.55, duration: 1.12, ease: "power3.out" }),
+          moveCamera([0, 8.4, 14.6], [0, 1.45, .1], 1.15, "power2.inOut")
+        ]);
+        await Promise.all([waveCharacter(liu, 2), waveCharacter(tan, 2)]);
+        completeScene(
+          "相遇",
+          "一聲問候，讓三段願心走到一起。青年柳老與談紹武老前人，從桃林兩側前來相見。"
+        );
+      });
+
+      return {
+        root,
+        camera: [0, 9.7, 17.5],
+        target: [0, 1.45, -.2]
+      };
+    }
+
+    function buildFirstVow() {
+      const root = mountScene(new THREE.Group());
+      root.name = "結拜誓言";
+      root.add(createSceneGround(0x7f9d70, 7.4));
+
+      [-5.3, 5.3].forEach((x) => {
+        const tree = createPeachTree(1);
+        tree.position.set(x, 0, -2.2);
+        tree.scale.setScalar(.9);
+        root.add(tree);
+      });
+      root.add(createPetals(38, 14, 0xffb6c1));
+
+      const table = cylinder(1.42, 1.56, .28, 14, 0x8d5d3e, 0, .7, .05);
+      const tableLeg = cylinder(.33, .47, 1.15, 10, 0x6c4431, 0, .16, .05);
+      root.add(table, tableLeg);
+
+      const people = [
+        createCharacter({ name: "青年高老前人", robe: 0x5f8875, trim: 0xe7c777, age: "young", scale: .92 }),
+        createCharacter({ name: "青年柳老", robe: 0x6686a2, trim: 0xd9ca8b, age: "young", scale: .88 }),
+        createCharacter({ name: "談紹武老前人", robe: 0x9b6b55, trim: 0xe7c57d, age: "middle", scale: .94 })
+      ];
+      people[0].position.set(0, .03, -2.15);
+      people[1].position.set(-2.45, .03, .85);
+      people[1].rotation.y = -.48;
+      people[2].position.set(2.45, .03, .85);
+      people[2].rotation.y = .48;
+      people.forEach((person) => {
+        person.userData.baseScale = person.scale.x;
+        root.add(person);
+      });
+
+      const cups = new THREE.Group();
+      const cupPositions = [[0, .94, -.72], [-.72, .94, .48], [.72, .94, .48]];
+      cupPositions.forEach((position, index) => {
+        const cup = mesh(new THREE.CylinderGeometry(.18, .13, .34, 10, 1, true), 0xe8ddd0, { side: THREE.DoubleSide, roughness: .45 });
+        cup.position.set(position[0], position[1], position[2]);
+        cup.userData.original = cup.position.clone();
+        cup.userData.index = index;
+        cups.add(cup);
+      });
+      root.add(cups);
+
+      const glow = new THREE.PointLight(0xffd17e, 0, 8, 2);
+      glow.position.set(0, 2.1, .1);
+      root.add(glow);
+      addPulse(cups, 1.05, 0xffdf8c, .78);
+
+      setSceneTarget(cups, async () => {
+        audio.toast();
+        const timeline = gsap.timeline();
+        cups.children.filter((item) => item.isMesh && item.geometry.type === "CylinderGeometry").forEach((cup, index) => {
+          timeline.to(cup.position, {
+            x: (index - 1) * .18,
+            y: 1.82,
+            z: .03,
+            duration: .55 * durationScale,
+            ease: "back.out(2)"
+          }, 0);
+        });
+        timeline.to(glow, { intensity: 24, duration: .28 * durationScale }, .12 * durationScale);
+        timeline.to(glow, { intensity: 5, duration: .8 * durationScale }, .45 * durationScale);
+        await new Promise((resolve) => { timeline.eventCallback("onComplete", resolve); });
+        await Promise.all(people.map((person) => characterBounce(person)));
+        completeScene(
+          "三人同聲",
+          "「同心協力、開荒闡道。」杯光相映，也映出三人願意彼此信任、共同承擔的心。"
+        );
+      });
+
+      return {
+        root,
+        camera: [0, 10.2, 15.4],
+        target: [0, 1.18, .05]
+      };
+    }
+
+    function buildFirstBloom() {
+      const root = mountScene(new THREE.Group());
+      root.name = "桃花盛放";
+      root.add(createSceneGround(0x79a36f, 7.5));
+
+      const trees = [];
+      const placements = [
+        [0, -2.5, 1.08],
+        [-5.3, -1.7, .87],
+        [5.3, -1.7, .87],
+        [-3.8, 1.5, .72],
+        [3.8, 1.5, .72]
+      ];
+      placements.forEach((item) => {
+        const tree = createPeachTree(.045);
+        tree.position.set(item[0], 0, item[1]);
+        tree.scale.multiplyScalar(item[2]);
+        trees.push(tree);
+        root.add(tree);
+      });
+
+      const gao = createCharacter({ name: "青年高老前人", robe: 0x5f8875, trim: 0xe7c777, age: "young", scale: .86 });
+      const liu = createCharacter({ name: "青年柳老", robe: 0x6686a2, trim: 0xd9ca8b, age: "young", scale: .82 });
+      const tan = createCharacter({ name: "談紹武老前人", robe: 0x9b6b55, trim: 0xe7c57d, age: "middle", scale: .89 });
+      gao.position.set(0, .04, .95);
+      liu.position.set(-2.25, .04, 1.1);
+      tan.position.set(2.25, .04, 1.1);
+      [gao, liu, tan].forEach((person) => {
+        person.userData.baseScale = person.scale.x;
+        root.add(person);
+      });
+
+      const centralTree = trees[0];
+      addPulse(centralTree, 1.1, 0xffd68d, .08);
+      setSceneTarget(centralTree, async () => {
+        audio.chime();
+        const timeline = gsap.timeline();
+        trees.forEach((tree, treeIndex) => {
+          tree.userData.blossoms.children.forEach((bloom, bloomIndex) => {
+            timeline.to(bloom.scale, {
+              x: 1,
+              y: 1,
+              z: 1,
+              duration: .58 * durationScale,
+              ease: "elastic.out(1,.42)"
+            }, (treeIndex * .11 + bloomIndex * .006) * durationScale);
+          });
+        });
+        const petals = createPetals(95, 16, 0xffa9bc);
+        petals.material.opacity = 0;
+        root.add(petals);
+        timeline.to(petals.material, { opacity: .86, duration: .5 * durationScale }, .25 * durationScale);
+        await new Promise((resolve) => { timeline.eventCallback("onComplete", resolve); });
+        await Promise.all([waveCharacter(gao, 3), waveCharacter(liu, 3), waveCharacter(tan, 3)]);
+        completeScene(
+          "故事旁白",
+          "桃花一樹接一樹盛放。三人面向我們揮手微笑，將「同心」留成一幅溫暖的風景。"
+        );
+      });
+
+      return {
+        root,
+        camera: [0, 9.25, 16.4],
+        target: [0, 1.55, -.35]
+      };
+    }
+
+    function buildSeaCalling() {
+      const root = mountScene(new THREE.Group());
+      root.name = "江畔受命";
+      const water = createWater(15.5, 7.6, 0x4f7f82, .78);
+      water.position.y = .08;
+      root.add(water);
+
+      const bankA = box(16, .26, 1.45, 0x4e6950, 0, .05, -3.35);
+      const bankB = box(16, .24, 1.1, 0x566f54, 0, .04, 3.5);
+      root.add(bankA, bankB);
+
+      const pier = new THREE.Group();
+      for (let i = 0; i < 7; i += 1) {
+        const plank = box(1.3, .16, 5.5, i % 2 ? 0x866348 : 0x79583f, -3.9 + i * 1.3, .31, .35);
+        pier.add(plank);
+      }
+      for (let x = -4; x <= 4; x += 2) {
+        const post = cylinder(.11, .14, 1.05, 8, 0x604535, x, -.02, 2.35);
+        pier.add(post);
+      }
+      root.add(pier);
+
+      const mistLeft = createCloud(0xdbe7df, 1.4);
+      mistLeft.position.set(-4.8, 2.6, -2.4);
+      mistLeft.children.forEach((child) => { child.material.opacity = .28; child.material.depthWrite = false; });
+      const mistRight = createCloud(0xdbe7df, 1.15);
+      mistRight.position.set(4.7, 2.25, -2.7);
+      mistRight.children.forEach((child) => { child.material.opacity = .24; child.material.depthWrite = false; });
+      root.add(mistLeft, mistRight);
+
+      const tan = createCharacter({
+        name: "談紹武老前人",
+        robe: 0x7b6656,
+        trim: 0xd7be7b,
+        age: "middle",
+        scale: 1
+      });
+      tan.position.set(-1.7, .38, .45);
+      const gao = createCharacter({
+        name: "青年高老前人",
+        robe: 0x527a72,
+        trim: 0xe3c87e,
+        age: "young",
+        scale: .96
+      });
+      gao.position.set(1.55, .38, .45);
+      tan.userData.baseScale = 1;
+      gao.userData.baseScale = .96;
+      root.add(tan, gao);
+
+      addPulse(gao, .78, 0xe9d38d, .07);
+      setSceneTarget(gao, async () => {
+        audio.pop();
+        await Promise.all([
+          bowCharacter(gao),
+          moveCamera([1.7, 7.7, 13.3], [.2, 1.4, .3], 1.05)
+        ]);
+        completeScene(
+          "青年高老前人",
+          "「領命，即刻啟程。」一揖之間，沒有遲疑；對使命的珍重，化成踏出遠方的第一步。"
+        );
+      });
+
+      return {
+        root,
+        camera: [0, 9.4, 16.5],
+        target: [0, 1.3, .2]
+      };
+    }
+
+    function buildSeaStorm() {
+      const root = mountScene(new THREE.Group());
+      root.name = "江上大霧";
+      const water = createWater(16, 8, 0x183f49, .9);
+      water.position.y = .05;
+      const waterEntry = waterMeshes[waterMeshes.length - 1];
+      waterEntry.amplitude = .19;
+      root.add(water);
+
+      const moon = sphere(.72, 0xdde6d4, 5.9, 5.55, -3.1, { emissive: 0xb8d1ce, emissiveIntensity: .8, noShadow: true });
+      root.add(moon);
+
+      const cloudPositions = [[-5.5, 5.2, -2.5, 1.6], [-1.5, 5.65, -3.1, 1.75], [3.4, 5.2, -2.7, 1.5]];
+      cloudPositions.forEach((item) => {
+        const cloud = createCloud(0x2a3b45, item[3]);
+        cloud.position.set(item[0], item[1], item[2]);
+        root.add(cloud);
+      });
+
+      const rain = createPetals(115, 18, 0x8fb5bd);
+      rain.material.size = .07;
+      rain.material.opacity = .62;
+      root.add(rain);
+
+      const vortex = new THREE.Group();
+      for (let i = 0; i < 4; i += 1) {
+        const ring = new THREE.Mesh(
+          new THREE.TorusGeometry(2 + i * .78, .045, 6, 72),
+          new THREE.MeshBasicMaterial({
+            color: i % 2 ? 0x6c9da2 : 0xa3c4c2,
+            transparent: true,
+            opacity: .34 - i * .045,
+            depthWrite: false
+          })
+        );
+        ring.rotation.x = Math.PI / 2;
+        ring.position.y = .16 + i * .008;
+        vortex.add(ring);
+        pulseObjects.push({ object: ring, seed: i * 1.3, spin: true });
+      }
+      root.add(vortex);
+
+      const boat = createBoat(19, true);
+      boat.position.set(0, .04, .1);
+      boat.rotation.y = -.12;
+      root.add(boat);
+      const zhu = boat.userData.zhu;
+      addPulse(zhu, 1.2, 0xffd477, .06);
+
+      setSceneTarget(zhu, async () => {
+        audio.wind();
+        await Promise.all([
+          characterBounce(zhu),
+          moveCamera([-2.35, 6.7, 11.7], [-1.35, 1.6, .2], 1.18)
+        ]);
+        const heads = [];
+        boat.userData.passengers.traverse((child) => {
+          if (child.userData && child.userData.head && child !== zhu) heads.push(child.userData.head);
+        });
+        const timeline = gsap.timeline();
+        heads.forEach((head, index) => {
+          timeline.to(head.rotation, {
+            x: .35,
+            duration: .26 * durationScale,
+            ease: "power2.inOut"
+          }, (index % 6) * .025 * durationScale);
+        });
+        await new Promise((resolve) => { timeline.eventCallback("onComplete", resolve); });
+        completeScene(
+          "朱子布老前人",
+          "「不要放棄，我們齊心叩首。」一句沉著的提醒，讓十九顆心在風雨裡重新靠攏。"
+        );
+      });
+
+      return {
+        root,
+        camera: [0, 10.6, 17.2],
+        target: [0, 1.25, 0],
+        background: 0x102934,
+        fog: 0x1f4650
+      };
+    }
+
+    function buildSeaArrival() {
+      const root = mountScene(new THREE.Group());
+      root.name = "平安抵達韓國";
+      const water = createWater(16, 8, 0x427b80, .84);
+      water.position.y = .04;
+      root.add(water);
+
+      const land = box(16, .42, 2.75, 0x65795c, 0, .02, -3.15);
+      root.add(land);
+      for (let i = 0; i < 11; i += 1) {
+        const rock = sphere(.35 + (i % 3) * .1, i % 2 ? 0x8c9183 : 0x747d76, -7 + i * 1.4, .24, -1.92);
+        rock.scale.y = .5;
+        root.add(rock);
+      }
+
+      const gate = new THREE.Group();
+      const pillarL = cylinder(.18, .24, 2.25, 8, 0xa54d3e, -1.25, 1.2, -3.05);
+      const pillarR = pillarL.clone();
+      pillarR.position.x = 1.25;
+      const beam = box(3.2, .28, .55, 0x3e6d5b, 0, 2.27, -3.05);
+      const roof = mesh(new THREE.ConeGeometry(2.2, .72, 4), 0x31584f);
+      roof.position.set(0, 2.78, -3.05);
+      roof.rotation.y = Math.PI / 4;
+      roof.scale.z = .48;
+      gate.add(pillarL, pillarR, beam, roof);
+      root.add(gate);
+
+      const lantern = createLantern(0xffd685);
+      lantern.position.set(3.55, .24, -2.05);
+      root.add(lantern);
+      addPulse(lantern, .72, 0xffdf91, .04);
+
+      const boat = createBoat(19, false);
+      boat.scale.setScalar(.83);
+      boat.position.set(-1.25, .08, 2.2);
+      boat.rotation.y = .04;
+      root.add(boat);
+
+      setSceneTarget(lantern, async () => {
+        audio.chime();
+        await Promise.all([
+          tween(boat.position, { z: -1.35, x: -.25, duration: 2.2, ease: "power2.inOut" }),
+          moveCamera([0, 8.4, 15.4], [0, 1.2, -.85], 1.6)
+        ]);
+        const zhu = boat.userData.zhu;
+        if (zhu) await waveCharacter(zhu, 3);
+        completeScene(
+          "故事旁白",
+          "小船平安靠岸，眾人踏上韓國的土地。回望來時的海，每一道浪，都成了不曾放棄的見證。"
+        );
+      });
+
+      return {
+        root,
+        camera: [0, 10.1, 17.2],
+        target: [0, 1.2, -.65],
+        background: 0x729eaa,
+        fog: 0x9eb9b6
+      };
+    }
+
+    function buildTaiwanGate() {
+      const root = mountScene(new THREE.Group());
+      root.name = "大開城門";
+      root.add(createSceneGround(0x8d8d82, 7.6));
+
+      const wallColor = 0x77766f;
+      const brickDark = 0x5f625f;
+      const wallLeft = box(5.7, 3.6, .85, wallColor, -5, 1.77, -2.55);
+      const wallRight = wallLeft.clone();
+      wallRight.position.x = 5;
+      root.add(wallLeft, wallRight);
+
+      for (let row = 0; row < 4; row += 1) {
+        for (let col = 0; col < 12; col += 1) {
+          if (col >= 5 && col <= 6 && row < 3) continue;
+          const brick = box(1.05, .04, .05, brickDark, -5.78 + col * 1.05 + (row % 2) * .5, .48 + row * .82, -2.1, { noShadow: true });
+          root.add(brick);
+        }
+      }
+
+      const towerBase = box(5.1, 1.15, 1.6, 0x666965, 0, 3.55, -2.55);
+      const roofA = mesh(new THREE.ConeGeometry(3.45, 1.05, 4), 0x4d5f5f);
+      roofA.position.set(0, 4.6, -2.55);
+      roofA.rotation.y = Math.PI / 4;
+      roofA.scale.z = .48;
+      root.add(towerBase, roofA);
+
+      const leftPivot = new THREE.Group();
+      leftPivot.position.set(-1.55, 1.5, -2.04);
+      const leftDoor = box(1.55, 3, .22, 0x544137, .775, 0, 0);
+      leftPivot.add(leftDoor);
+      const rightPivot = new THREE.Group();
+      rightPivot.position.set(1.55, 1.5, -2.04);
+      const rightDoor = box(1.55, 3, .22, 0x544137, -.775, 0, 0);
+      rightPivot.add(rightDoor);
+      const doors = new THREE.Group();
+      doors.add(leftPivot, rightPivot);
+      root.add(doors);
+
+      for (let i = 0; i < 6; i += 1) {
+        const soldier = createSoldier(i % 2 ? 0x4f5a5c : 0x60696a);
+        soldier.position.set(-5 + i * 2, .05, -4.25 - (i % 2) * .45);
+        soldier.scale.setScalar(.72);
+        root.add(soldier);
+      }
+
+      const gao = createCharacter({ name: "青年高老前人", robe: 0x5c7b72, trim: 0xe0c17a, age: "young", scale: .88 });
+      const liu = createCharacter({ name: "青年柳老前人", robe: 0x607d98, trim: 0xd8c67f, age: "young", scale: .86 });
+      gao.position.set(-2.2, .08, .78);
+      liu.position.set(2.2, .08, .78);
+      gao.userData.baseScale = .88;
+      liu.userData.baseScale = .86;
+      root.add(gao, liu);
+
+      const bags = [];
+      for (let row = 0; row < 3; row += 1) {
+        for (let col = 0; col < 4 - row; col += 1) {
+          const bag = createSandbag(-1.75 + col * 1.15 + row * .55, .24 + row * .45, 1.95, (col % 2 ? .12 : -.1));
+          bags.push(bag);
+          root.add(bag);
+        }
+      }
+
+      addPulse(doors, 1.85, 0xffd580, .05);
+      setSceneTarget(doors, async () => {
+        audio.page();
+        const timeline = gsap.timeline();
+        timeline.to(leftPivot.rotation, { y: -1.18, duration: 1.2 * durationScale, ease: "power2.inOut" }, 0);
+        timeline.to(rightPivot.rotation, { y: 1.18, duration: 1.2 * durationScale, ease: "power2.inOut" }, 0);
+        if (bags[0]) {
+          timeline.to(bags[0].position, { x: -3.1, y: .5, duration: .62 * durationScale, ease: "power2.inOut" }, .28 * durationScale);
+        }
+        await Promise.all([
+          new Promise((resolve) => { timeline.eventCallback("onComplete", resolve); }),
+          moveCamera([0, 8.45, 15.15], [0, 1.85, -1.2], 1.18)
+        ]);
+        await Promise.all([characterBounce(gao), characterBounce(liu)]);
+        completeScene(
+          "故事旁白",
+          "城門緩緩大開。青年高老前人與柳老前人仍從容搬著沙袋，讓慌亂停在門外。"
+        );
+      });
+
+      return {
+        root,
+        camera: [0, 9.7, 17.1],
+        target: [0, 1.65, -.8],
+        background: 0x829da1,
+        fog: 0xa6b5b2
+      };
+    }
+
+    function buildTaiwanShip() {
+      const root = mountScene(new THREE.Group());
+      root.name = "船艦出海";
+      const water = createWater(16, 8, 0x4c7e86, .86);
+      water.position.y = .03;
+      root.add(water);
+
+      const pier = box(5.1, .42, 7.2, 0x756556, -5.5, .15, .4);
+      root.add(pier);
+      for (let i = 0; i < 5; i += 1) {
+        const seam = box(.035, .02, 6.9, 0x51473e, -7.4 + i * .94, .38, .4, { noShadow: true });
+        root.add(seam);
+      }
+
+      const ship = createShip();
+      ship.position.set(1.9, .03, -.5);
+      ship.scale.setScalar(.92);
+      root.add(ship);
+
+      const doctor = createCharacter({ name: "醫官", robe: 0xe3ddd1, trim: 0x687c83, age: "middle", scale: .86 });
+      doctor.position.set(-5.65, .42, -.4);
+      doctor.userData.baseScale = .86;
+      const gao = createCharacter({ name: "青年高老前人", robe: 0x5c7b72, trim: 0xe0c17a, age: "young", scale: .82 });
+      gao.position.set(-3.85, .42, .55);
+      gao.userData.baseScale = .82;
+      const liu = createCharacter({ name: "青年柳老前人", robe: 0x607d98, trim: 0xd8c67f, age: "young", scale: .8 });
+      liu.position.set(-5.45, .42, 1.45);
+      liu.userData.baseScale = .8;
+      root.add(doctor, gao, liu);
+
+      addPulse(ship, 2.15, 0xffd583, .1);
+      setSceneTarget(ship, async () => {
+        audio.horn();
+        const timeline = gsap.timeline();
+        smokePuffs.forEach((puff, index) => {
+          timeline.to(puff.scale, {
+            x: 1.7,
+            y: 1.7,
+            z: 1.7,
+            duration: .65 * durationScale,
+            yoyo: true,
+            repeat: 1,
+            ease: "sine.inOut"
+          }, index * .08 * durationScale);
+        });
+        await Promise.all([
+          new Promise((resolve) => { timeline.eventCallback("onComplete", resolve); }),
+          moveCamera([2.4, 7.2, 13.1], [.4, 1.35, -.2], 1.2)
+        ]);
+        completeScene(
+          "醫官",
+          "「船艦就要出海，我可以帶你們離開。」氣笛低鳴，新的方向也在港口前方展開。"
+        );
+      });
+
+      return {
+        root,
+        camera: [0, 9.5, 17],
+        target: [0, 1.4, 0],
+        background: 0x739aa1,
+        fog: 0xa7bab7
+      };
+    }
+
+    function buildTaiwanFarewell() {
+      const root = mountScene(new THREE.Group());
+      root.name = "抵達台灣";
+      const water = createWater(16, 8, 0x4a7d86, .86);
+      water.position.y = .03;
+      root.add(water);
+
+      const pier = box(4.7, .44, 7.3, 0x706153, -5.8, .16, .3);
+      root.add(pier);
+      const lantern = createLantern(0xffcf7b);
+      lantern.position.set(-5.4, .38, -2.35);
+      lantern.scale.setScalar(.8);
+      root.add(lantern);
+
+      const ship = createShip();
+      ship.position.set(.3, .03, .2);
+      ship.scale.setScalar(.89);
+      root.add(ship);
+
+      const gao = createCharacter({ name: "青年高老前人", robe: 0x5c7b72, trim: 0xe0c17a, age: "young", scale: .42 });
+      const liu = createCharacter({ name: "青年柳老前人", robe: 0x607d98, trim: 0xd8c67f, age: "young", scale: .41 });
+      gao.position.set(-.7, 1.2, .68);
+      liu.position.set(.35, 1.2, .68);
+      gao.userData.baseScale = .42;
+      liu.userData.baseScale = .41;
+      ship.add(gao, liu);
+
+      const zhu = createCharacter({
+        name: "朱子布老前人",
+        robe: 0x8f745a,
+        trim: 0xdfc580,
+        age: "elder",
+        scale: .92
+      });
+      zhu.position.set(-5.45, .4, .55);
+      zhu.userData.baseScale = .92;
+      root.add(zhu);
+      addPulse(zhu, .78, 0xffd580, .06);
+
+      setSceneTarget(zhu, async () => {
+        audio.horn();
+        await Promise.all([
+          waveCharacter(zhu, 4),
+          waveCharacter(gao, 3),
+          waveCharacter(liu, 3),
+          tween(ship.position, { x: 5.15, z: -1.5, duration: 2.5, ease: "power2.inOut" }),
+          tween(ship.scale, { x: .68, y: .68, z: .68, duration: 2.5, ease: "power2.inOut" }),
+          moveCamera([0, 9.25, 17.8], [0, 1.3, -.45], 2)
+        ]);
+        completeScene(
+          "故事旁白",
+          "朱子布老前人揮手目送。高老前人與柳老前人乘著軍艦遠去，向台灣，也向新的承擔前行。"
+        );
+      });
+
+      return {
+        root,
+        camera: [0, 9.4, 17.2],
+        target: [0, 1.35, 0],
+        background: 0x7ca6ad,
+        fog: 0xadc1bd
+      };
+    }
+
+    function buildSceneFor(bookIndex, sceneIndex) {
+      const builders = [
+        [buildFirstMeeting, buildFirstVow, buildFirstBloom],
+        [buildSeaCalling, buildSeaStorm, buildSeaArrival],
+        [buildTaiwanGate, buildTaiwanShip, buildTaiwanFarewell]
+      ];
+      return builders[bookIndex][sceneIndex]();
+    }
+
+    function setSceneTarget(object, callback) {
+      activeClickable = object;
+      tagClickable(object, callback, object.userData.label || "故事互動", object.userData.kind || "target");
+      engine.activeAction = callback;
+      engine.interactionDone = false;
+      ui.action.textContent = BOOKS[engine.bookIndex].scenes[engine.sceneIndex].action;
+      ui.action.hidden = false;
+      ui.next.hidden = true;
+    }
+
+    function getQuizAfter(sceneIndex) {
+      const book = BOOKS[engine.bookIndex];
+      return book.quizzes.find((quiz) => quiz.after === sceneIndex) || null;
+    }
+
+    function completeScene(speaker, text) {
+      engine.interactionDone = true;
+      if (activeClickable) {
+        activeClickable.traverse((child) => {
+          if (child.userData && child.userData.interactionPulse && child.material) {
+            child.userData.pulseDisabled = true;
+            gsap.to(child.material, { opacity: 0, duration: .3 * durationScale });
+          }
+        });
+      }
+      setNarration(speaker, text, "互動完成，準備好就翻向下一頁");
+      ui.action.hidden = true;
+      ui.next.hidden = false;
+      const quiz = getQuizAfter(engine.sceneIndex);
+      ui.next.textContent = quiz ? "進入小測驗" : "翻下一頁";
+      updateControls();
+    }
+
+    function prepareSceneUI() {
+      const book = BOOKS[engine.bookIndex];
+      const sceneData = book.scenes[engine.sceneIndex];
+      ui.chapter.textContent = "第" + book.number + "冊・第 " + (engine.sceneIndex + 1) + " 幕｜" + sceneData.title;
+      ui.chapter.classList.add("visible");
+      ui.selector.classList.add("visible");
+      ui.back.classList.add("visible");
+      ui.story.classList.add("visible");
+      ui.story.setAttribute("aria-hidden", "false");
+      ui.action.hidden = false;
+      ui.next.hidden = true;
+      setNarration(sceneData.speaker, sceneData.text, sceneData.hint);
+      updateControls();
+    }
+
+    async function revealScene(index) {
+      const book = BOOKS[engine.bookIndex];
+      engine.sceneIndex = index;
+      engine.interactionDone = false;
+      engine.activeAction = null;
+      activeClickable = null;
+      prepareSceneUI();
+
+      const built = buildSceneFor(engine.bookIndex, index);
+      const color = built.background === undefined ? book.sky : built.background;
+      const fogColor = built.fog === undefined ? book.fog : built.fog;
+      setSceneColor(color, fogColor, 1);
+      audio.setRoot(book.musicRoot);
+      audio.pop();
+
+      await Promise.all([
+        tween(built.root.scale, {
+          y: 1,
+          z: 1,
+          duration: 1.05,
+          ease: "elastic.out(1,.46)"
+        }),
+        moveCamera(built.camera, built.target, 1.28, "power2.inOut")
+      ]);
+
+      setState(STATES.SCENE_INTERACTION);
+      setLocked(false);
+    }
+
+    async function chooseBook(index) {
+      if (engine.locked || engine.state !== STATES.BOOKSHELF) return;
+      await audio.unlock();
+      audio.click();
+      engine.bookIndex = index;
+      engine.sceneIndex = 0;
+      engine.earnedThisBook = [];
+      engine.interactionDone = false;
+      const book = BOOKS[index];
+
+      setState(STATES.BOOK_ZOOM);
+      setLocked(true);
+      ui.shelf.classList.add("hidden");
+      ui.chapter.textContent = "第" + book.number + "冊｜" + book.title;
+      ui.chapter.classList.add("visible");
+
+      selectedShelfBook = null;
+      shelfRoot.traverse((child) => {
+        if (child.userData && child.userData.bookIndex === index) selectedShelfBook = child;
+      });
+      if (!selectedShelfBook) {
+        setLocked(false);
+        return;
+      }
+
+      const otherBooks = [];
+      shelfRoot.traverse((child) => {
+        if (child.userData && Number.isInteger(child.userData.bookIndex) && child !== selectedShelfBook) {
+          otherBooks.push(child);
+        }
+      });
+
+      const timeline = gsap.timeline();
+      otherBooks.forEach((other, order) => {
+        timeline.to(other.position, {
+          y: 2.5,
+          z: -2.2,
+          duration: .55 * durationScale,
+          ease: "power2.in"
+        }, order * .035 * durationScale);
+        timeline.to(other.scale, {
+          x: .76,
+          y: .76,
+          z: .76,
+          duration: .55 * durationScale
+        }, order * .035 * durationScale);
+      });
+      timeline.to(selectedShelfBook.position, {
+        x: 0,
+        y: 4.25,
+        z: 3.35,
+        duration: 1.15 * durationScale,
+        ease: "power3.inOut"
+      }, 0);
+      timeline.to(selectedShelfBook.rotation, {
+        x: 0,
+        y: 0,
+        z: 0,
+        duration: .95 * durationScale,
+        ease: "power2.inOut"
+      }, 0);
+      timeline.to(selectedShelfBook.scale, {
+        x: 1.18,
+        y: 1.18,
+        z: 1.18,
+        duration: 1.15 * durationScale,
+        ease: "power2.inOut"
+      }, 0);
+
+      await Promise.all([
+        new Promise((resolve) => { timeline.eventCallback("onComplete", resolve); }),
+        moveCamera([0, 6.8, 17.2], [0, 3.3, 1.7], 1.15, "power3.inOut")
+      ]);
+      await openSelectedBook();
+    }
+
+    async function openSelectedBook() {
+      const book = BOOKS[engine.bookIndex];
+      setState(STATES.OPEN_COVER);
+      setLocked(true);
+      setNarration("第" + book.number + "冊・" + book.title, "書頁即將展開，故事會從紙上慢慢站起來。", "");
+      ui.story.classList.add("visible");
+      ui.action.hidden = true;
+      ui.next.hidden = true;
+
+      if (shelfRoot) {
+        await Promise.all([
+          tween(shelfRoot.scale, { x: .92, y: .92, z: .92, duration: .52, ease: "power2.in" }),
+          tween(shelfRoot.position, { z: -3.5, y: -.4, duration: .52, ease: "power2.in" })
+        ]);
+        disposeRoot(shelfRoot);
+        shelfRoot = null;
+      }
+
+      clearDynamicLists();
+      buildBookStage(book);
+      bookStage.scale.set(.78, .78, .78);
+      bookStage.position.y = -1.2;
+      setSceneColor(book.sky, book.fog, 1.1);
+
+      await Promise.all([
+        tween(bookStage.scale, { x: 1, y: 1, z: 1, duration: .9, ease: "back.out(1.8)" }),
+        tween(bookStage.position, { y: 0, duration: .9, ease: "power2.out" }),
+        moveCamera([0, 11.2, 18.7], [0, .25, 0], 1.2, "power2.inOut")
+      ]);
+
+      audio.page();
+      await tween(coverPivot.rotation, {
+        z: Math.PI - .035,
+        duration: 1.42,
+        ease: "power2.inOut"
+      });
+
+      ui.selector.classList.add("visible");
+      ui.back.classList.add("visible");
+      await revealScene(0);
+    }
+
+    async function flattenCurrentScene() {
+      if (!sceneRoot) return;
+      await tween(sceneRoot.scale, {
+        x: .88,
+        y: .012,
+        z: .012,
+        duration: .56,
+        ease: "power2.in"
+      });
+      disposeRoot(sceneRoot);
+      sceneRoot = null;
+      clearDynamicLists();
+    }
+
+    async function flipPage() {
+      const book = BOOKS[engine.bookIndex];
+      const pivot = new THREE.Group();
+      pivot.position.set(0, .235, 0);
+      const geometry = new THREE.BoxGeometry(7.92, .045, 7.86);
+      geometry.translate(3.96, 0, 0);
+      const page = new THREE.Mesh(geometry, material(book.page, {
+        roughness: .96,
+        side: THREE.DoubleSide
+      }));
+      page.castShadow = true;
+      page.receiveShadow = true;
+      pivot.add(page);
+
+      const edge = box(7.75, .018, .028, 0xd6c39f, 3.98, .03, 3.88, { noShadow: true });
+      pivot.add(edge);
+      bookStage.add(pivot);
+      audio.page();
+
+      await Promise.all([
+        tween(pivot.rotation, {
+          z: Math.PI,
+          duration: 1.1,
+          ease: "power2.inOut"
+        }),
+        moveCamera([0, 11.7, 19.4], [0, .3, 0], .72, "sine.inOut")
+      ]);
+      disposeRoot(pivot);
+    }
+
+    async function turnPage(nextSceneIndex, quiz) {
+      if (engine.locked || engine.state !== STATES.SCENE_INTERACTION || !engine.interactionDone) return;
+      setState(STATES.PAGE_TURN);
+      setLocked(true);
+      ui.action.hidden = true;
+      ui.next.hidden = true;
+      setNarration("翻頁聲", "故事輕輕收回紙面，下一頁正要展開。", "");
+      await flattenCurrentScene();
+      await flipPage();
+
+      if (quiz) {
+        showQuiz(quiz);
+      } else {
+        await revealScene(nextSceneIndex);
+      }
+    }
+
+    function advanceStory() {
+      const quiz = getQuizAfter(engine.sceneIndex);
+      if (quiz) {
+        turnPage(null, quiz);
+      } else if (engine.sceneIndex < BOOKS[engine.bookIndex].scenes.length - 1) {
+        turnPage(engine.sceneIndex + 1, null);
+      }
+    }
+
+    function showQuiz(quiz) {
+      engine.quiz = quiz;
+      engine.quizAnswered = false;
+      setState(STATES.QUIZ);
+      setLocked(false);
+      ui.story.classList.remove("visible");
+      ui.story.setAttribute("aria-hidden", "true");
+      ui.quizTitle.textContent = quiz.question;
+      ui.quizFeedback.textContent = "從剛才的故事裡，找出最貼近的一個答案。";
+      ui.quizReward.classList.remove("visible");
+      ui.quizContinue.classList.remove("visible");
+      ui.quizContinue.textContent = quiz.final ? "收下徽章" : "帶著徽章繼續";
+      ui.quizOptions.innerHTML = "";
+      quiz.options.forEach((option, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "quiz-option";
+        button.innerHTML = "<span class='option-letter'>" + String.fromCharCode(65 + index) + "</span><span>" + option + "</span>";
+        button.addEventListener("click", () => answerQuiz(index, button));
+        ui.quizOptions.appendChild(button);
+      });
+      ui.quiz.classList.add("visible");
+      window.setTimeout(() => {
+        const first = ui.quizOptions.querySelector("button");
+        if (first) first.focus();
+      }, 120);
+    }
+
+    async function answerQuiz(index, button) {
+      if (engine.locked || engine.state !== STATES.QUIZ || engine.quizAnswered) return;
+      const quiz = engine.quiz;
+      await audio.unlock();
+      audio.click();
+      const buttons = Array.from(ui.quizOptions.querySelectorAll("button"));
+
+      if (index !== quiz.answer) {
+        setLocked(true);
+        buttons.forEach((item) => { item.disabled = true; });
+        button.classList.add("wrong");
+        ui.quizFeedback.textContent = "再回想一下剛才的畫面，答案就藏在大家面對困境的態度裡。";
+        await new Promise((resolve) => {
+          gsap.fromTo(ui.quizCard, { x: -8 }, {
+            x: 8,
+            duration: .08 * durationScale,
+            repeat: 5,
+            yoyo: true,
+            ease: "sine.inOut",
+            onComplete: () => {
+              gsap.set(ui.quizCard, { x: 0 });
+              resolve();
+            }
+          });
+        });
+        buttons.forEach((item) => { item.disabled = false; });
+        setLocked(false);
+        return;
+      }
+
+      engine.quizAnswered = true;
+      setLocked(true);
+      buttons.forEach((item, optionIndex) => {
+        item.disabled = true;
+        if (optionIndex === quiz.answer) item.classList.add("correct");
+      });
+      audio.chime();
+      ui.quizFeedback.textContent = "答對了。你找到了這一頁最重要的心念。";
+      ui.rewardSymbol.textContent = quiz.symbol;
+      ui.rewardTitle.textContent = "獲得「" + quiz.badge + "」" + (quiz.badge.endsWith("徽章") ? "" : "徽章");
+      ui.rewardText.textContent = quiz.reward;
+      ui.quizReward.classList.add("visible");
+      if (!engine.earnedThisBook.some((item) => item.id === quiz.id)) {
+        engine.earnedThisBook.push(quiz);
+      }
+      await new Promise((resolve) => {
+        gsap.fromTo(ui.rewardSymbol, {
+          scale: .2,
+          rotation: -22
+        }, {
+          scale: 1,
+          rotation: 0,
+          duration: .8 * durationScale,
+          ease: "elastic.out(1,.4)",
+          onComplete: resolve
+        });
+      });
+      ui.quizContinue.classList.add("visible");
+      setLocked(false);
+      ui.quizContinue.focus();
+    }
+
+    async function continueAfterQuiz() {
+      if (engine.locked || engine.state !== STATES.QUIZ || !engine.quizAnswered) return;
+      const quiz = engine.quiz;
+      if (quiz.final) {
+        await showEnding();
+        return;
+      }
+
+      setState(STATES.PAGE_TURN);
+      setLocked(true);
+      ui.quiz.classList.remove("visible");
+      ui.story.classList.add("visible");
+      ui.story.setAttribute("aria-hidden", "false");
+      setNarration("新的方向", "帶著剛得到的徽章，再翻一頁，看看輕舟會抵達哪裡。", "");
+      await flipPage();
+      await revealScene(engine.sceneIndex + 1);
+    }
+
+    function createCelebration() {
+      if (!bookStage) return;
+      const celebration = new THREE.Group();
+      celebration.name = "徽章光點";
+      const colors = [0xffd878, 0xf49ba8, 0x8fc6b5, 0xffffff];
+      for (let i = 0; i < 44; i += 1) {
+        const piece = mesh(
+          new THREE.OctahedronGeometry(.07 + Math.random() * .07, 0),
+          colors[i % colors.length],
+          { emissive: colors[i % colors.length], emissiveIntensity: .45, noShadow: true }
+        );
+        piece.position.set((Math.random() - .5) * 9, .4 + Math.random() * 2.5, (Math.random() - .5) * 5);
+        piece.scale.setScalar(.1);
+        celebration.add(piece);
+        gsap.to(piece.scale, {
+          x: 1,
+          y: 1,
+          z: 1,
+          duration: .5 * durationScale,
+          delay: Math.random() * .35 * durationScale,
+          ease: "back.out(2)"
+        });
+        gsap.to(piece.position, {
+          y: 4.5 + Math.random() * 3,
+          x: piece.position.x * 1.25,
+          duration: (1.5 + Math.random()) * durationScale,
+          delay: Math.random() * .25 * durationScale,
+          ease: "power2.out"
+        });
+        gsap.to(piece.material, {
+          opacity: 0,
+          duration: .55 * durationScale,
+          delay: (1.3 + Math.random() * .7) * durationScale,
+          onStart: () => {
+            piece.material.transparent = true;
+          }
+        });
+      }
+      bookStage.add(celebration);
+    }
+
+    async function showEnding() {
+      const book = BOOKS[engine.bookIndex];
+      setState(STATES.ENDING);
+      setLocked(true);
+      ui.quiz.classList.remove("visible");
+      ui.story.classList.remove("visible");
+      ui.selector.classList.add("visible");
+      ui.chapter.textContent = book.title + "・本冊圓滿";
+
+      if (!engine.completedBooks.includes(engine.bookIndex)) {
+        engine.completedBooks.push(engine.bookIndex);
+        saveCompletedBooks();
+      }
+      updateControls();
+
+      ui.endingTitle.textContent = "你讀完了《" + book.title + "》";
+      ui.endingMessage.textContent = book.ending;
+      ui.endingMedals.innerHTML = "";
+      engine.earnedThisBook.forEach((badge) => {
+        const item = document.createElement("div");
+        item.className = "ending-medal";
+        item.innerHTML = "<span class='mini-medal'>" + badge.symbol + "</span><span>" + badge.badge + "</span>";
+        ui.endingMedals.appendChild(item);
+      });
+      ui.ending.classList.add("visible");
+      createCelebration();
+      audio.chime();
+
+      await moveCamera([0, 10.8, 19.8], [0, 1.2, 0], 1.1, "power2.inOut");
+      controls.enabled = true;
+      controls.target.copy(cameraFocus);
+      setLocked(false);
+      showToast("可拖曳畫面，從不同角度欣賞立體場景");
+      window.setTimeout(() => ui.otherBook.focus(), 150);
+    }
+
+    async function returnToShelf(autoBookIndex) {
+      if (engine.locked) return;
+      setLocked(true);
+      controls.enabled = false;
+      ui.quiz.classList.remove("visible");
+      ui.ending.classList.remove("visible");
+      ui.story.classList.remove("visible");
+      ui.selector.classList.remove("visible");
+      ui.back.classList.remove("visible");
+      ui.chapter.classList.remove("visible");
+
+      if (sceneRoot) {
+        await tween(sceneRoot.scale, {
+          x: .88,
+          y: .01,
+          z: .01,
+          duration: .42,
+          ease: "power2.in"
+        });
+      }
+      if (bookStage) {
+        await Promise.all([
+          tween(bookStage.scale, { x: .76, y: .76, z: .76, duration: .48, ease: "power2.in" }),
+          tween(bookStage.position, { y: -1.4, z: -2.2, duration: .48, ease: "power2.in" })
+        ]);
+        disposeRoot(bookStage);
+        bookStage = null;
+        sceneRoot = null;
+        coverPivot = null;
+      }
+
+      clearDynamicLists();
+      buildShelf(false);
+      shelfRoot.scale.set(.84, .84, .84);
+      shelfRoot.position.set(0, -.55, -3.1);
+      setState(STATES.BOOKSHELF);
+      await Promise.all([
+        tween(shelfRoot.scale, { x: 1, y: 1, z: 1, duration: .78, ease: "back.out(1.5)" }),
+        tween(shelfRoot.position, { x: 0, y: 0, z: 0, duration: .78, ease: "power2.out" }),
+        moveCamera([0, 7.3, 24], [0, 3.15, -1], .92, "power2.inOut")
+      ]);
+
+      engine.bookIndex = null;
+      engine.sceneIndex = 0;
+      engine.interactionDone = false;
+      engine.activeAction = null;
+      engine.quiz = null;
+      engine.quizAnswered = false;
+      ui.shelf.classList.remove("hidden");
+      setLocked(false);
+      ui.choices[0].focus({ preventScroll: true });
+
+      if (Number.isInteger(autoBookIndex)) {
+        window.setTimeout(() => chooseBook(autoBookIndex), 160 * durationScale);
+      }
+    }
+
+    async function switchBook(index) {
+      if (engine.locked) return;
+      if (engine.bookIndex === index) {
+        showToast("目前正在閱讀《" + BOOKS[index].title + "》");
+        return;
+      }
+      if (engine.state === STATES.SCENE_INTERACTION || engine.state === STATES.OPEN_COVER) {
+        await returnToShelf(index);
+      }
+    }
+
+    async function activateClickable(object) {
+      if (!object || engine.locked) return;
+      await audio.unlock();
+
+      if (engine.state === STATES.BOOKSHELF && object.userData.kind === "book") {
+        object.userData.onActivate();
+        return;
+      }
+
+      if (engine.state !== STATES.SCENE_INTERACTION) return;
+      if (engine.interactionDone) return;
+
+      if (object === activeClickable) {
+        setLocked(true);
+        ui.action.disabled = true;
+        try {
+          await object.userData.onActivate();
+        } finally {
+          if (engine.state === STATES.SCENE_INTERACTION) setLocked(false);
+        }
+        return;
+      }
+
+      if (object.userData.kind === "character" || object.userData.isCharacter) {
+        setLocked(true);
+        audio.click();
+        await characterBounce(object);
+        showToast((object.userData.label || "故事人物") + "向你點點頭");
+        setLocked(false);
+      }
+    }
+
+    function raycastAt(clientX, clientY) {
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const intersections = raycaster.intersectObjects(scene.children, true);
+      for (let i = 0; i < intersections.length; i += 1) {
+        const clickable = findClickable(intersections[i].object);
+        if (clickable) return clickable;
+      }
+      return null;
+    }
+
+    function onCanvasPointerMove(event) {
+      if (engine.locked || controls.enabled) {
+        renderer.domElement.style.cursor = controls.enabled ? "grab" : "wait";
+        return;
+      }
+      const clickable = raycastAt(event.clientX, event.clientY);
+      hoveredClickable = clickable;
+      const usable = clickable && (
+        (engine.state === STATES.BOOKSHELF && clickable.userData.kind === "book") ||
+        (engine.state === STATES.SCENE_INTERACTION &&
+          (clickable === activeClickable || clickable.userData.kind === "character" || clickable.userData.isCharacter))
+      );
+      renderer.domElement.style.cursor = usable ? "pointer" : "default";
+      renderer.domElement.setAttribute("aria-label", usable ? "可互動：" + (clickable.userData.label || "故事物件") : "3D 立體繪本舞台");
+    }
+
+    function onCanvasPointerDown(event) {
+      if (engine.locked || controls.enabled) return;
+      const clickable = raycastAt(event.clientX, event.clientY);
+      if (clickable) activateClickable(clickable);
+    }
+
+    function onResize() {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight, false);
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const delta = Math.min(clock.getDelta(), .05);
+      const elapsed = clock.elapsedTime;
+
+      waterMeshes.forEach((entry) => {
+        const attribute = entry.mesh.geometry.getAttribute("position");
+        const array = attribute.array;
+        for (let i = 0; i < attribute.count; i += 1) {
+          const x = entry.base[i * 3];
+          const y = entry.base[i * 3 + 1];
+          array[i * 3 + 2] =
+            Math.sin(x * 1.15 + elapsed * 1.7 + entry.phase) * entry.amplitude +
+            Math.cos(y * 1.7 + elapsed * 1.12) * entry.amplitude * .55;
+        }
+        attribute.needsUpdate = true;
+        entry.mesh.geometry.computeVertexNormals();
+      });
+
+      bobObjects.forEach((entry, index) => {
+        if (!entry.object || !entry.object.parent) return;
+        entry.object.position.y = entry.baseY + Math.sin(elapsed * entry.speed + index) * entry.amplitude;
+        entry.object.rotation.z = Math.sin(elapsed * entry.speed * .72 + index) * entry.roll;
+      });
+
+      petalSystems.forEach((system) => {
+        const positions = system.points.geometry.getAttribute("position");
+        for (let i = 0; i < positions.count; i += 1) {
+          let y = positions.getY(i) - system.speeds[i] * delta;
+          let x = positions.getX(i) + Math.sin(elapsed * .8 + i) * delta * .08;
+          if (y < .15) {
+            y = 5.2 + Math.random() * 1.1;
+            x = (Math.random() - .5) * system.area;
+          }
+          positions.setY(i, y);
+          positions.setX(i, x);
+        }
+        positions.needsUpdate = true;
+      });
+
+      pulseObjects.forEach((entry) => {
+        if (!entry.object || !entry.object.parent || !entry.object.material || entry.object.userData.pulseDisabled) return;
+        const pulse = 1 + Math.sin(elapsed * 2.7 + entry.seed) * .1;
+        entry.object.scale.set(pulse, pulse, pulse);
+        if (entry.object.material.opacity > .03) {
+          entry.object.material.opacity = .42 + Math.sin(elapsed * 2.5 + entry.seed) * .16;
+        }
+        if (entry.spin) entry.object.rotation.z += delta * (.2 + entry.seed * .03);
+      });
+
+      smokePuffs.forEach((puff) => {
+        if (!puff || !puff.parent) return;
+        const baseY = puff.userData.baseY === undefined ? puff.position.y : puff.userData.baseY;
+        puff.position.y = baseY + Math.sin(elapsed * 1.2 + puff.userData.phase) * .1;
+        puff.position.x = -1.1 + Math.sin(elapsed * .7 + puff.userData.phase) * .1;
+      });
+
+      if (ambientDust) {
+        ambientDust.rotation.y = elapsed * .008;
+        ambientDust.position.y = Math.sin(elapsed * .18) * .12;
+      }
+
+      if (controls.enabled) {
+        controls.update();
+      } else {
+        camera.lookAt(cameraFocus);
+      }
+      renderer.render(scene, camera);
+      trail.draw();
+    }
+
+    ui.choices.forEach((button, index) => {
+      button.addEventListener("click", () => chooseBook(index));
+    });
+    ui.miniBooks.forEach((button, index) => {
+      button.addEventListener("click", () => switchBook(index));
+    });
+    ui.action.addEventListener("click", () => {
+      if (activeClickable) activateClickable(activeClickable);
+    });
+    ui.next.addEventListener("click", advanceStory);
+    ui.quizContinue.addEventListener("click", continueAfterQuiz);
+    ui.otherBook.addEventListener("click", () => returnToShelf(null));
+    ui.replay.addEventListener("click", () => {
+      const currentBook = engine.bookIndex;
+      returnToShelf(currentBook);
+    });
+    ui.back.addEventListener("click", () => returnToShelf(null));
+    ui.audio.addEventListener("click", async () => {
+      const wasStarted = audio.started;
+      await audio.unlock();
+      if (wasStarted) audio.toggle();
+    });
+
+    document.addEventListener("pointerdown", () => audio.unlock(), { once: true, capture: true });
+    renderer.domElement.addEventListener("pointermove", onCanvasPointerMove, { passive: true });
+    renderer.domElement.addEventListener("pointerdown", onCanvasPointerDown);
+    renderer.domElement.addEventListener("pointerleave", () => {
+      hoveredClickable = null;
+      renderer.domElement.style.cursor = "default";
+    });
+    window.addEventListener("resize", onResize, { passive: true });
+    window.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !engine.locked && engine.state === STATES.SCENE_INTERACTION) {
+        returnToShelf(null);
+      }
+    });
+
+    createAmbientDust();
+    buildShelf(true);
+    setState(STATES.BOOKSHELF);
+    setLocked(false);
+    updateAudioUI();
+    renderer.render(scene, camera);
+    animate();
+
+    window.__ANDONG_STORY_READY__ = true;
+    window.setTimeout(() => {
+      ui.loading.classList.add("hidden");
+      ui.choices[0].focus({ preventScroll: true });
+    }, 420);
+  </script>
+  <script>
+    window.setTimeout(function () {
+      if (!window.__ANDONG_STORY_READY__) {
+        var normal = document.getElementById("loadingNormal");
+        var error = document.getElementById("loadingError");
+        if (normal) normal.style.display = "none";
+        if (error) error.classList.add("visible");
+      }
+    }, 12000);
+  </script>
+</body>
+</html>
